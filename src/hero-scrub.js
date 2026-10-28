@@ -12,7 +12,7 @@ export function initHero() {
   video.src = small ? video.dataset.srcSd : video.dataset.srcHd;
 
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  let duration = 5.04;
+  let duration = 4;
   let top = 0;
   let end = 1;
   let knee = 0.5;
@@ -30,7 +30,7 @@ export function initHero() {
 
   function clipTimeAt(y) {
     const p = clamp((y - top) / end);
-    const q = p < knee ? (p / knee) * 0.46 : 0.46 + ((p - knee) / (1 - knee)) * 0.54;
+    const q = p < knee ? (p / knee) * 0.57 : 0.57 + ((p - knee) / (1 - knee)) * 0.43;
     return q * (duration - 1 / 48);
   }
 

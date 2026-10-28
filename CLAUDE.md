@@ -34,13 +34,13 @@ No lint or test scripts are configured.
 The hero is the most delicate part. It follows the "Scroll → clip mapping" spec in `designReference.md`:
 
 - A sticky `<video>` is **never played, looped or faded**. It is only scrubbed through `currentTime`. The page picks `data-src-hd` or `data-src-sd` (≤900px or Save-Data).
-- JS sets the track height: `end = lastBlock.bottom + 0.75vh`, with the last block marked `[data-last]`. A two-part mapping with a knee puts clip progress 0–0.46 while text is on screen and 0.46–1 for the cloud takeover. Seeking is smoothed with a 0.22 lerp.
+- JS sets the track height: `end = lastBlock.bottom + 0.75vh`, with the last block marked `[data-last]`. A two-part mapping with a knee puts clip progress 0–0.57 (the ship climb, up to the cloud start at 2.25 s) while text is on screen and 0.57–1 for the cloud takeover. Seeking is smoothed with a 0.22 lerp.
 - `?rec=1` turns on recorder mode. It exposes `window.__recTime(video, t)` so a frame-by-frame capture of the page is deterministic.
 - `src/nav.js` switches the header `data-tone` from dark to light as the `.close` section approaches, which is when the clip is mostly cloud.
 
 ## Hero video source (`video/ship-climb/`)
 
-The hero clip is a separate [HyperFrames](https://hyperframes.heygen.com) project with its own `package.json`, `CLAUDE.md` and `AGENTS.md`. Read its `CLAUDE.md`, and invoke the `/hyperframes` skills, before editing it. The clip is one GLSL fragment shader, a pure function of time: a top-down camera climbs over a container ship, then cloud ends at `#f1f5f9`, which matches the page `--color-cloud`. It runs 5.04 s at 1920×1080.
+The hero clip is a separate [HyperFrames](https://hyperframes.heygen.com) project with its own `package.json`, `CLAUDE.md` and `AGENTS.md`. Read its `CLAUDE.md`, and invoke the `/hyperframes` skills, before editing it. The clip is one GLSL fragment shader, a pure function of time: a top-down camera climbs over a container ship, then cloud ends at `#f1f5f9`, which matches the page `--color-cloud`. It runs 4 s at 1920×1080: the ship climb is 0–2.25 s, and the cloud phase, authored over 2.25–5.04 s, is time-warped into 2.25–4 s by `src(t)` in the composition.
 
 ```bash
 cd video/ship-climb
@@ -48,7 +48,7 @@ npm run check     # lint/validate the composition
 npm run render    # writes renders/ (gitignored)
 ```
 
-The site uses encoded copies of the render in `public/media/` (`ship-1080.mp4`, `ship-720.mp4`, `ship-poster.jpg`). If the clip's length changes, check the 5.04 s fallback `duration` in `hero-scrub.js`. The design reference expects the clip to be encoded with a keyframe every few frames so it seeks instantly.
+The site uses encoded copies of the render in `public/media/` (`ship-1080.mp4`, `ship-720.mp4`, `ship-poster.jpg`). If the clip's length changes, check the 4 s fallback `duration` in `hero-scrub.js`. The design reference expects the clip to be encoded with a keyframe every few frames so it seeks instantly.
 
 ## Reference files (not part of the build)
 

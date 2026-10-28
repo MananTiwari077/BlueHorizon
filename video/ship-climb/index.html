@@ -14,12 +14,13 @@
   <body>
     <!--
       Blue Horizon hero pull-up: top-down over a container ship on open ocean.
-      The camera climbs from a close view (0–2.3 s, mist drifts past), then cloud
+      The camera climbs from a close view (0–2.25 s, mist drifts past), then cloud
       slides in from the edges and the last frame is almost all cloud grey (#f1f5f9).
+      The cloud phase was authored over 2.25–5.04 s and is time-warped into 2.25–4 s.
       Everything is drawn in one fragment shader as a pure function of time.
     -->
-    <div id="root" data-composition-id="main" data-start="0" data-duration="5.04" data-width="1920" data-height="1080">
-      <canvas id="sea" class="clip" width="1920" height="1080" data-start="0" data-duration="5.04" data-track-index="0"></canvas>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="4" data-width="1920" data-height="1080">
+      <canvas id="sea" class="clip" width="1920" height="1080" data-start="0" data-duration="4" data-track-index="0"></canvas>
     </div>
 
     <script id="frag" type="x-shader/x-fragment">
@@ -296,7 +297,10 @@
 
     <script>
       (function () {
-        var DUR = 5.04;
+        var DUR = 4;
+        // the motion is authored on a 5.04 s clock; the cloud phase plays faster to end at DUR
+        var SRC = 5.04, KNEE = 2.25;
+        function src(t) { return t <= KNEE ? t : KNEE + (t - KNEE) * (SRC - KNEE) / (DUR - KNEE); }
         var canvas = document.getElementById("sea");
         var gl = canvas.getContext("webgl", { preserveDrawingBuffer: true, antialias: false });
         function sh(type, src) {
@@ -322,14 +326,14 @@
         function clamp01(x) { return Math.min(1, Math.max(0, x)); }
         // camera height: close over the ship, steady climb, still rising into the cloud
         function viewH(t) {
-          var u = clamp01(t / DUR);
+          var u = clamp01(t / SRC);
           var e = 0.55 * u * u * (3 - 2 * u) + 0.45 * u;
           return Math.exp(Math.log(235) + (Math.log(3400) - Math.log(235)) * e);
         }
-        function cloud(t) { return clamp01((t - 2.25) / (DUR - 0.06 - 2.25)); }
+        function cloud(t) { return clamp01((t - KNEE) / (SRC - 0.06 - KNEE)); }
 
         function renderAt(t) {
-          t = Math.min(Math.max(t, 0), DUR);
+          t = src(Math.min(Math.max(t, 0), DUR));
           gl.viewport(0, 0, canvas.width, canvas.height);
           gl.uniform2f(U.uRes, canvas.width, canvas.height);
           gl.uniform1f(U.uT, t);
