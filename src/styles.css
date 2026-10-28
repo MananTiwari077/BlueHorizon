@@ -113,6 +113,8 @@
     min-height: 48px;
     padding: 12px 14px;
     font: 400 16px/1.4 var(--font-ui);
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--color-ink);
     background: var(--color-snow);
     border: 1px solid color-mix(in oklab, var(--color-ink) 22%, transparent);
@@ -378,6 +380,48 @@
   background: linear-gradient(180deg, rgb(241 245 249 / 0) 0, var(--color-cloud) 34vh);
 }
 
+/* faint chart compass behind the emblem */
+.chart-rose {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 400px;
+  max-width: none;
+  height: 400px;
+  translate: -50% -50%;
+  z-index: -1;
+  pointer-events: none;
+  fill: none;
+  stroke: color-mix(in oklab, var(--color-ink) 32%, transparent);
+  stroke-width: 1;
+}
+
+@media (width >=40rem) {
+  .chart-rose {
+    width: 640px;
+    height: 640px;
+  }
+}
+
+.chart-rose .ticks {
+  stroke: color-mix(in oklab, var(--color-ink) 55%, transparent);
+  stroke-width: 1.6;
+  animation: rose-turn 240s linear infinite;
+}
+
+.chart-rose text {
+  fill: color-mix(in oklab, var(--color-ink) 60%, transparent);
+  stroke: none;
+  font: 800 15px var(--font-display);
+  text-anchor: middle;
+}
+
+@keyframes rose-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
 /* division photos: cross-fade, settling from a slight zoom */
 .scene-art img {
   position: absolute;
@@ -404,81 +448,130 @@
     transform: none;
     transition: none;
   }
+
+  .chart-rose .ticks {
+    animation: none;
+  }
 }
 
 /* pit-to-market stage selector */
 @layer components {
+  /* stepper: dots joined by a rule; vertical on phones, horizontal from md */
   .step {
+    --dot: 26px;
     appearance: none;
     cursor: pointer;
-    text-align: left;
+    position: relative;
     background: transparent;
-    color: color-mix(in oklab, var(--color-ink) 65%, transparent);
     border: 0;
-    border-bottom: 1px solid color-mix(in oklab, var(--color-ink) 15%, transparent);
-    padding: 16px 18px;
-    font: 600 15px/1.3 var(--font-ui);
-    display: flex;
-    align-items: center;
-    gap: 14px;
+    padding: 10px 0 18px;
+    text-align: left;
+    font-family: var(--font-ui);
+    display: grid;
+    grid-template-columns: var(--dot) 1fr;
+    column-gap: 16px;
+    align-items: start;
     min-height: 56px;
-    transition: background-color 0.2s;
     touch-action: manipulation;
   }
 
-  .step:last-child {
-    border-bottom: 0;
+  /* connector to the next stage */
+  .step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--dot) / 2 - 1px);
+    top: calc(10px + var(--dot));
+    bottom: -10px;
+    width: 2px;
+    background: color-mix(in oklab, var(--color-ink) 12%, transparent);
   }
 
   .step i {
-    font: normal 800 30px/1 var(--font-display);
-    color: var(--c);
-    font-variant-numeric: tabular-nums;
+    grid-row: span 2;
+    position: relative;
+    z-index: 1;
+    width: var(--dot);
+    height: var(--dot);
+    border-radius: 50%;
+    background: var(--color-snow);
+    border: 2px solid color-mix(in oklab, var(--color-ink) 15%, transparent);
+    transition: background-color 0.25s, border-color 0.25s, transform 0.25s;
+  }
+
+  .step small {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--color-stone);
+    line-height: 1.2;
+    padding-top: 1px;
   }
 
   .step strong {
-    color: var(--color-ink);
+    margin-top: 4px;
     font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--color-stone);
+    transition: color 0.25s;
   }
 
-  .step span {
-    display: none;
+  .step:hover i {
+    border-color: color-mix(in oklab, var(--color-brand) 55%, transparent);
   }
 
-  .step:hover {
-    background: var(--color-paper);
+  .step:hover strong {
+    color: var(--color-ink);
   }
 
-  .step[aria-pressed="true"] {
-    background: var(--color-snow);
-    box-shadow: inset 4px 0 0 var(--c);
+  .step:focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 4px;
+  }
+
+  .step[aria-pressed="true"] i {
+    border-color: var(--color-brand);
+    background: radial-gradient(circle, var(--color-ink) 0 3.5px, var(--color-brand) 4.5px);
+  }
+
+  .step[aria-pressed="true"] strong {
+    color: var(--color-ink);
   }
 
   @media (width >=48rem) {
     .step {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 8px;
-      min-height: 140px;
-      padding: 22px 20px;
-      border-bottom: 0;
-      border-right: 1px solid color-mix(in oklab, var(--color-ink) 15%, transparent);
+      --dot: 30px;
+      grid-template-columns: 1fr;
+      justify-items: center;
+      text-align: center;
+      padding: 0 8px;
+      row-gap: 0;
     }
 
-    .step:last-child {
-      border-right: 0;
+    .step:not(:last-child)::before {
+      left: calc(50% + var(--dot) / 2);
+      right: calc(-50% + var(--dot) / 2);
+      top: calc(var(--dot) / 2 - 1px);
+      bottom: auto;
+      width: auto;
+      height: 2px;
     }
 
     .step i {
-      font-size: 34px;
+      grid-row: auto;
+      margin-bottom: 18px;
     }
 
-    .step span {
-      display: block;
+    .step strong {
+      margin-top: 6px;
+      font-size: 19px;
     }
+  }
 
-    .step[aria-pressed="true"] {
-      box-shadow: inset 0 -4px 0 var(--c);
+  @media (prefers-reduced-motion: reduce) {
+    .step i,
+    .step strong {
+      transition: none;
     }
   }
 
