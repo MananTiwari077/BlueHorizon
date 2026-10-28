@@ -49,9 +49,10 @@ export function initDivisions() {
       t.tabIndex = on ? 0 : -1;
       if (on && focus) t.focus();
     });
-    stage.querySelectorAll(".scene-art svg").forEach((s) => s.classList.toggle("show", s.dataset.k === k));
+    stage.querySelectorAll(".scene-art img").forEach((s) => s.classList.toggle("show", s.dataset.k === k));
     stage.style.setProperty("--acc", `var(${d.c})`);
     stage.setAttribute("aria-labelledby", `t-${k}`);
+    $("d-num").textContent = String(order.indexOf(k) + 1).padStart(2, "0");
     $("d-eye").textContent = d.eye;
     $("d-title").textContent = d.title;
     $("d-text").textContent = d.text;

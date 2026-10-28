@@ -83,6 +83,7 @@
         </div>
         <div class="content">
           <div class="intro">
+            <svg class="logo" viewBox="0 0 300 280" aria-hidden="true"><use href="#emblem" /></svg>
             <p class="kicker" translate="no" aria-hidden="true">Blue Horizon</p>
             <h1 class="headline" aria-label="Blue Horizon: from pit to port to market"><span>From pit</span><span>to port</span><span>to market</span></h1>
           </div>
@@ -146,115 +147,50 @@
             <p class="text-[15px] text-ink">Pick a division to see what it does.</p>
           </div>
 
-          <div class="mt-8 grid grid-cols-2 gap-px bg-ink/15 md:grid-cols-4" role="tablist" aria-label="Divisions">
-            <button class="tab group/tab flex touch-manipulation min-h-[88px] cursor-pointer flex-col items-start gap-1 bg-paper px-5 py-4 text-left text-[14px] text-ink transition-colors hover:bg-cloud aria-selected:bg-ink aria-selected:text-cream" role="tab" id="t-shipping" data-k="shipping" aria-selected="true" aria-controls="stage" style="--c: var(--color-ship)">
-              <span class="h-1 w-8 bg-brand" aria-hidden="true"></span>
-              <strong class="font-display text-[20px] uppercase text-ink group-aria-selected/tab:text-cream">Shipping</strong>Cargo on the water
+          <div class="mt-10 border border-ink/10 shadow-[0_1px_2px_rgb(16_42_67/0.05),0_30px_60px_-30px_rgb(16_42_67/0.35)]" data-reveal>
+          <div class="grid grid-cols-2 gap-px bg-ink/10 md:grid-cols-4" role="tablist" aria-label="Divisions">
+            <button class="tab group/tab relative flex touch-manipulation min-h-[104px] cursor-pointer flex-col items-start gap-1.5 bg-paper px-5 pt-5 pb-4 text-left text-[14px] text-ink/75 transition-colors hover:bg-cloud aria-selected:bg-ink aria-selected:text-cream/80 md:px-6" role="tab" id="t-shipping" data-k="shipping" aria-selected="true" aria-controls="stage" style="--c: var(--color-ship)">
+              <span class="absolute inset-x-0 top-0 h-[3px] origin-left scale-x-[0.22] bg-(--c) transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-aria-selected/tab:scale-x-100 motion-reduce:transition-none" aria-hidden="true"></span>
+              <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h18l-2.6 4.5H5.6z"/><path d="M6 14V9.5h4V14M10 11h3v3M13 12h3v2"/><path d="M7.5 9.5V6.5"/><path d="M2 21c1.6 0 1.6-.9 3.3-.9s1.6.9 3.3.9 1.6-.9 3.3-.9 1.7.9 3.3.9 1.7-.9 3.4-.9S20.3 21 22 21"/></svg>
+              <strong class="mt-1 font-display text-[17px] uppercase sm:text-[20px] text-ink group-aria-selected/tab:text-cream">Shipping</strong>Cargo on the water
             </button>
-            <button class="tab group/tab flex touch-manipulation min-h-[88px] cursor-pointer flex-col items-start gap-1 bg-paper px-5 py-4 text-left text-[14px] text-ink transition-colors hover:bg-cloud aria-selected:bg-ink aria-selected:text-cream" role="tab" id="t-infra" data-k="infra" aria-selected="false" aria-controls="stage" tabindex="-1" style="--c: var(--color-infra)">
-              <span class="h-1 w-8 bg-brand" aria-hidden="true"></span>
-              <strong class="font-display text-[20px] uppercase text-ink group-aria-selected/tab:text-cream">Infra</strong>Jetties, yards and roads
+            <button class="tab group/tab relative flex touch-manipulation min-h-[104px] cursor-pointer flex-col items-start gap-1.5 bg-paper px-5 pt-5 pb-4 text-left text-[14px] text-ink/75 transition-colors hover:bg-cloud aria-selected:bg-ink aria-selected:text-cream/80 md:px-6" role="tab" id="t-infra" data-k="infra" aria-selected="false" aria-controls="stage" tabindex="-1" style="--c: var(--color-infra)">
+              <span class="absolute inset-x-0 top-0 h-[3px] origin-left scale-x-[0.22] bg-(--c) transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-aria-selected/tab:scale-x-100 motion-reduce:transition-none" aria-hidden="true"></span>
+              <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13.5 14 6.5"/><path d="M14 4v15"/><path d="M14 6.5h7.5"/><path d="M20.5 6.5V11"/><path d="M2 20.5h20"/><path d="M5 20.5v-4.8M10 20.5v-7.8"/></svg>
+              <strong class="mt-1 font-display text-[17px] uppercase sm:text-[20px] text-ink group-aria-selected/tab:text-cream">Infra</strong>Jetties, yards and roads
             </button>
-            <button class="tab group/tab flex touch-manipulation min-h-[88px] cursor-pointer flex-col items-start gap-1 bg-paper px-5 py-4 text-left text-[14px] text-ink transition-colors hover:bg-cloud aria-selected:bg-ink aria-selected:text-cream" role="tab" id="t-mining" data-k="mining" aria-selected="false" aria-controls="stage" tabindex="-1" style="--c: var(--color-mine)">
-              <span class="h-1 w-8 bg-brand" aria-hidden="true"></span>
-              <strong class="font-display text-[20px] uppercase text-ink group-aria-selected/tab:text-cream">Mining</strong>Ore from the ground
+            <button class="tab group/tab relative flex touch-manipulation min-h-[104px] cursor-pointer flex-col items-start gap-1.5 bg-paper px-5 pt-5 pb-4 text-left text-[14px] text-ink/75 transition-colors hover:bg-cloud aria-selected:bg-ink aria-selected:text-cream/80 md:px-6" role="tab" id="t-mining" data-k="mining" aria-selected="false" aria-controls="stage" tabindex="-1" style="--c: var(--color-mine)">
+              <span class="absolute inset-x-0 top-0 h-[3px] origin-left scale-x-[0.22] bg-(--c) transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-aria-selected/tab:scale-x-100 motion-reduce:transition-none" aria-hidden="true"></span>
+              <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5c3.8-3.6 9.6-4.4 14.3-2"/><path d="M15.4 3.4c2.4 1.6 4 4.1 4.6 6.9"/><path d="m12.3 7.4-8.8 13"/><path d="m11.2 6.6 2.4 1.7"/></svg>
+              <strong class="mt-1 font-display text-[17px] uppercase sm:text-[20px] text-ink group-aria-selected/tab:text-cream">Mining</strong>Ore from the ground
             </button>
-            <button class="tab group/tab flex touch-manipulation min-h-[88px] cursor-pointer flex-col items-start gap-1 bg-paper px-5 py-4 text-left text-[14px] text-ink transition-colors hover:bg-cloud aria-selected:bg-ink aria-selected:text-cream" role="tab" id="t-commodities" data-k="commodities" aria-selected="false" aria-controls="stage" tabindex="-1" style="--c: var(--color-comm)">
-              <span class="h-1 w-8 bg-brand" aria-hidden="true"></span>
-              <strong class="font-display text-[20px] uppercase text-ink group-aria-selected/tab:text-cream">Commodities</strong>Supply and trade
+            <button class="tab group/tab relative flex touch-manipulation min-h-[104px] cursor-pointer flex-col items-start gap-1.5 bg-paper px-5 pt-5 pb-4 text-left text-[14px] text-ink/75 transition-colors hover:bg-cloud aria-selected:bg-ink aria-selected:text-cream/80 md:px-6" role="tab" id="t-commodities" data-k="commodities" aria-selected="false" aria-controls="stage" tabindex="-1" style="--c: var(--color-comm)">
+              <span class="absolute inset-x-0 top-0 h-[3px] origin-left scale-x-[0.22] bg-(--c) transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-aria-selected/tab:scale-x-100 motion-reduce:transition-none" aria-hidden="true"></span>
+              <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M7 21h10"/><path d="M4 7h16"/><path d="M12 5.2 12 7"/><path d="m4 7-2.5 6a2.8 2.8 0 0 0 5 0z"/><path d="m20 7-2.5 6a2.8 2.8 0 0 0 5 0z"/></svg>
+              <strong class="mt-1 font-display text-[17px] uppercase sm:text-[20px] text-ink group-aria-selected/tab:text-cream">Commodities</strong>Supply and trade
             </button>
           </div>
 
-          <div id="stage" role="tabpanel" aria-labelledby="t-shipping" tabindex="0" class="mt-px grid bg-cloud md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] md:items-center" style="--acc: var(--color-ship)">
-            <div class="scene-art relative aspect-video overflow-hidden bg-[#050b1c]">
-              <svg class="show" data-k="shipping" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of a bulk carrier at sea under a full moon">
-          <defs><linearGradient id="skyS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081430"/><stop offset="1" stop-color="#1f4f9a"/></linearGradient></defs>
-          <rect width="800" height="450" fill="url(#skyS)"/>
-          <circle cx="620" cy="120" r="48" fill="#e6eefb"/>
-          <circle cx="620" cy="120" r="78" fill="#e6eefb" opacity=".08"/>
-          <rect y="290" width="800" height="160" fill="#123a78"/>
-          <g class="bob">
-            <rect x="204" y="150" width="20" height="26" fill="#4a90e2"/>
-            <rect x="194" y="174" width="42" height="26" fill="#ffffff"/>
-            <rect x="180" y="198" width="72" height="66" fill="#ffffff"/>
-            <g fill="#0a1633"><rect x="190" y="208" width="52" height="5"/><rect x="190" y="222" width="52" height="5"/></g>
-            <g fill="#b9c6dc"><rect x="282" y="248" width="54" height="14"/><rect x="350" y="248" width="54" height="14"/><rect x="418" y="248" width="54" height="14"/><rect x="486" y="248" width="54" height="14"/><rect x="554" y="248" width="54" height="14"/></g>
-            <g stroke="#dfe6f2" stroke-width="5" fill="none"><path d="M342,262 V206 L300,232"/><path d="M478,262 V206 L436,232"/><path d="M614,262 V206 L572,232"/></g>
-            <polygon points="150,262 676,256 624,318 186,318" fill="#eef2f9"/>
-          </g>
-          <rect y="304" width="800" height="146" fill="#0f2d63"/>
-          <g stroke="#8fbdf0" stroke-width="3" fill="none" stroke-dasharray="46 74" opacity=".55">
-            <path class="drift" d="M0,330 H800"/><path class="drift" d="M-40,366 H800" style="animation-duration:12s"/><path class="drift" d="M-20,408 H800" style="animation-duration:15s"/>
-          </g>
-        </svg>
-<svg data-k="infra" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of a loading jetty with a conveyor and ship loader">
-          <defs><linearGradient id="skyI" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1730"/><stop offset="1" stop-color="#4a556f"/></linearGradient></defs>
-          <rect width="800" height="450" fill="url(#skyI)"/>
-          <rect y="352" width="800" height="98" fill="#14284f"/>
-          <polygon points="570,300 800,300 800,372 600,372" fill="#1c2c52"/>
-          <g fill="#8794ac"><rect x="30" y="314" width="12" height="90"/><rect x="110" y="314" width="12" height="90"/><rect x="190" y="314" width="12" height="90"/><rect x="270" y="314" width="12" height="90"/><rect x="350" y="314" width="12" height="90"/><rect x="430" y="314" width="12" height="90"/><rect x="510" y="314" width="12" height="90"/></g>
-          <rect x="0" y="298" width="560" height="18" fill="#d5dcea"/>
-          <g stroke="#8794ac" stroke-width="5"><path d="M70,298 V246"/><path d="M190,298 V230"/><path d="M310,298 V214"/></g>
-          <polygon points="0,238 430,180 430,198 0,256" fill="#e3a63c"/>
-          <rect x="424" y="140" width="40" height="158" fill="#eef2f9"/>
-          <g stroke="#0d1730" stroke-width="4"><path d="M424,180 L464,220 M464,180 L424,220 M424,230 L464,270 M464,230 L424,270"/></g>
-          <polygon points="464,166 700,198 700,210 464,186" fill="#e3a63c"/>
-          <path d="M444,140 L444,96 L640,190" stroke="#eef2f9" stroke-width="4" fill="none"/>
-          <rect x="686" y="208" width="14" height="70" fill="#eef2f9"/>
-          <polygon points="662,300 724,300 693,274" fill="#d9773f"/>
-          <g stroke="#8fbdf0" stroke-width="3" stroke-dasharray="40 70" opacity=".45"><path class="drift" d="M0,392 H800"/><path class="drift" d="M-30,424 H800" style="animation-duration:13s"/></g>
-        </svg>
-<svg data-k="mining" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of an open-pit mine with stepped benches and a haul truck">
-          <defs><linearGradient id="skyM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1730"/><stop offset="1" stop-color="#8a4326"/></linearGradient></defs>
-          <rect width="800" height="450" fill="url(#skyM)"/>
-          <circle cx="170" cy="150" r="40" fill="#f3c26a"/>
-          <polygon points="0,190 800,190 800,450 0,450" fill="#5a2c1a"/>
-          <polygon points="0,190 800,190 740,238 60,238" fill="#c9774a"/>
-          <polygon points="60,250 740,250 680,298 120,298" fill="#b56539"/>
-          <polygon points="120,310 680,310 620,358 180,358" fill="#9c532d"/>
-          <polygon points="180,370 620,370 570,412 230,412" fill="#834423"/>
-          <polygon points="230,422 570,422 570,450 230,450" fill="#3d1d11"/>
-          <g>
-            <polygon points="470,268 560,268 548,290 480,290" fill="#f0c04a"/>
-            <rect x="548" y="276" width="26" height="18" fill="#f0c04a"/>
-            <rect x="556" y="280" width="12" height="7" fill="#0d1730"/>
-            <circle cx="494" cy="296" r="9" fill="#141414"/><circle cx="556" cy="296" r="9" fill="#141414"/>
-            <polygon points="478,268 500,252 540,252 554,268" fill="#5a2c1a"/>
-          </g>
-          <g>
-            <rect x="286" y="340" width="54" height="14" fill="#141414"/>
-            <rect x="296" y="318" width="34" height="22" fill="#f0c04a"/>
-            <path d="M326,324 L372,300 L392,330" stroke="#f0c04a" stroke-width="7" fill="none"/>
-            <polygon points="384,328 402,328 396,344 386,344" fill="#141414"/>
-          </g>
-        </svg>
-<svg data-k="commodities" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of bulk stockpiles under a stacking conveyor">
-          <defs><linearGradient id="skyC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081430"/><stop offset="1" stop-color="#17635a"/></linearGradient></defs>
-          <rect width="800" height="450" fill="url(#skyC)"/>
-          <rect y="350" width="800" height="100" fill="#0b2228"/>
-          <path d="M40,350 L170,210 Q190,192 210,210 L340,350 Z" fill="#b5532f"/>
-          <path d="M250,350 L390,180 Q410,160 430,180 L570,350 Z" fill="#2a2f38"/>
-          <path d="M490,350 L620,226 Q640,208 660,226 L780,350 Z" fill="#dcd6c6"/>
-          <path d="M170,210 Q190,192 210,210 L236,238 L190,232 L150,232 Z" fill="#cf6a40"/>
-          <path d="M390,180 Q410,160 430,180 L456,212 L410,204 L366,210 Z" fill="#3c434f"/>
-          <path d="M620,226 Q640,208 660,226 L684,250 L640,244 L598,248 Z" fill="#f1ecdf"/>
-          <polygon points="600,96 800,60 800,76 600,112" fill="#3fbfa0"/>
-          <g stroke="#a9b6d3" stroke-width="5"><path d="M700,92 V350"/><path d="M770,80 V350"/><path d="M700,160 L770,220 M770,160 L700,220 M700,240 L770,300 M770,240 L700,300" stroke-width="3"/></g>
-          <g fill="#2a2f38"><circle cx="606" cy="130" r="4"/><circle cx="612" cy="152" r="4"/><circle cx="622" cy="176" r="4"/></g>
-        </svg>
-              <span class="absolute bottom-2.5 left-3 bg-night/75 px-2 py-1 text-[12px] text-cream">Illustration. Replace with your own site photo.</span>
+          <div id="stage" role="tabpanel" aria-labelledby="t-shipping" tabindex="0" class="grid border-t border-ink/10 bg-cloud md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]" style="--acc: var(--color-ship)">
+            <div class="scene-art relative aspect-video overflow-hidden bg-[#050b1c] md:aspect-auto md:min-h-[420px]">
+              <img class="show" data-k="shipping" src="/media/divisions/shipping-1600.webp" srcset="/media/divisions/shipping-900.webp 900w, /media/divisions/shipping-1600.webp 1600w" sizes="(min-width: 768px) 58vw, 100vw" width="1600" height="900" decoding="async" alt="Container ship berthed under gantry cranes at dawn" />
+              <img data-k="infra" src="/media/divisions/infra-1600.webp" srcset="/media/divisions/infra-900.webp 900w, /media/divisions/infra-1600.webp 1600w" sizes="(min-width: 768px) 58vw, 100vw" width="1600" height="900" loading="lazy" decoding="async" alt="Aerial view of a port with gantry cranes, container yards and rail sidings" />
+              <img data-k="mining" src="/media/divisions/mining-1600.webp" srcset="/media/divisions/mining-900.webp 900w, /media/divisions/mining-1600.webp 1600w" sizes="(min-width: 768px) 58vw, 100vw" width="1600" height="900" loading="lazy" decoding="async" alt="Terraced open-pit mine with an excavator loading haul trucks" />
+              <img data-k="commodities" src="/media/divisions/commodities-1600.webp" srcset="/media/divisions/commodities-900.webp 900w, /media/divisions/commodities-1600.webp 1600w" sizes="(min-width: 768px) 58vw, 100vw" width="1600" height="900" loading="lazy" decoding="async" alt="Stacker conveyor building ore and coal stockpiles beside a bulk carrier" />
             </div>
-            <div class="flex min-w-0 flex-col gap-4 p-6 md:p-10" id="detail" aria-live="polite">
-              <p class="eyebrow text-brand" id="d-eye">Shipping</p>
-              <h3 class="display text-[clamp(26px,2.8vw,36px)]" id="d-title">Cargo moved by sea, on schedule.</h3>
-              <p class="text-[16px] leading-relaxed text-ink" id="d-text">Our shipping arm carries dry bulk cargo between ports and coastal jetties. We plan the voyage, handle the paperwork and keep you informed from loading to discharge.</p>
-              <ul class="mt-2 grid gap-2.5 border-t border-ink/15 pt-5 text-[15px]" id="d-list">
+            <div class="relative flex min-w-0 flex-col gap-4 overflow-hidden p-6 md:p-10" id="detail" aria-live="polite">
+              <span class="d-num" id="d-num" aria-hidden="true">01</span>
+              <p class="eyebrow relative flex items-center gap-3 text-ink/70"><span class="h-[3px] w-7 bg-(--acc)" aria-hidden="true"></span><span id="d-eye">Shipping</span></p>
+              <h3 class="display relative text-[clamp(26px,2.8vw,36px)]" id="d-title">Cargo moved by sea, on schedule.</h3>
+              <p class="relative text-[16px] leading-relaxed text-ink/85" id="d-text">Our shipping arm carries dry bulk cargo between ports and coastal jetties. We plan the voyage, handle the paperwork and keep you informed from loading to discharge.</p>
+              <ul class="relative mt-2 grid text-[15px]" id="d-list">
                 <li>Dry bulk coastal and ocean transport</li>
                 <li>Barge and transhipment operations</li>
                 <li>Vessel chartering and voyage planning</li>
                 <li>Port agency and cargo documentation</li>
               </ul>
             </div>
+          </div>
           </div>
         </div>
       </section>

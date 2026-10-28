@@ -183,9 +183,18 @@
   text-align: center;
 }
 
+.intro .logo {
+  display: block;
+  width: calc(84 * var(--u));
+  height: auto;
+  margin: 0 auto calc(14 * var(--u));
+  filter: drop-shadow(0 calc(4 * var(--u)) calc(14 * var(--u)) rgb(0 0 0 / 0.45));
+}
+
 .intro .kicker {
-  font: 700 calc(7.4 * var(--u)) / 1 var(--font-ui);
-  letter-spacing: 0.304em;
+  font: 700 calc(18 * var(--u)) / 1 var(--font-ui);
+  letter-spacing: 0.3em;
+  padding-left: 0.3em;
   text-transform: uppercase;
   color: var(--color-cream);
   text-shadow: 0 calc(2 * var(--u)) calc(10 * var(--u)) rgb(0 0 0 / 0.55);
@@ -312,8 +321,12 @@
     text-align: center;
   }
 
+  .intro .logo {
+    width: calc(72 * var(--u));
+  }
+
   .intro .kicker {
-    font-size: calc(9 * var(--u));
+    font-size: calc(15 * var(--u));
   }
 
   .intro .headline {
@@ -365,38 +378,21 @@
   background: linear-gradient(180deg, rgb(241 245 249 / 0) 0, var(--color-cloud) 34vh);
 }
 
-/* division illustrations (lifted from the blueprint) */
-.scene-art svg {
+/* division photos: cross-fade, settling from a slight zoom */
+.scene-art img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: cover;
   opacity: 0;
-  transition: opacity 0.5s;
+  transform: scale(1.04);
+  transition: opacity 0.6s, transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.scene-art svg.show {
+.scene-art img.show {
   opacity: 1;
-}
-
-.drift {
-  animation: drift 9s linear infinite;
-}
-
-@keyframes drift {
-  to {
-    stroke-dashoffset: -120;
-  }
-}
-
-.bob {
-  animation: bob 6s ease-in-out infinite;
-}
-
-@keyframes bob {
-  50% {
-    transform: translateY(4px);
-  }
+  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -404,12 +400,8 @@
     scroll-behavior: auto;
   }
 
-  .drift,
-  .bob {
-    animation: none;
-  }
-
-  .scene-art svg {
+  .scene-art img {
+    transform: none;
     transition: none;
   }
 }
@@ -490,17 +482,49 @@
     }
   }
 
+  /* division tabs: icon in the division colour above the name */
+  .tab-ico {
+    width: 26px;
+    height: 26px;
+    margin-bottom: 4px;
+    color: var(--c);
+  }
+
+  [aria-selected="true"] > .tab-ico {
+    color: var(--color-cream);
+  }
+
+  /* large outlined index behind the division detail */
+  .d-num {
+    position: absolute;
+    top: -0.12em;
+    right: 0.1em;
+    font: 800 clamp(120px, 14vw, 200px)/1 var(--font-display);
+    color: transparent;
+    -webkit-text-stroke: 1.5px color-mix(in oklab, var(--acc) 30%, transparent);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+    user-select: none;
+  }
+
   #d-list li {
     display: grid;
-    grid-template-columns: 14px 1fr;
+    grid-template-columns: 18px 1fr;
     gap: 12px;
-    align-items: baseline;
+    align-items: center;
+    padding-block: 11px;
+    border-top: 1px solid color-mix(in oklab, var(--color-ink) 12%, transparent);
+  }
+
+  #d-list li:last-child {
+    border-bottom: 1px solid color-mix(in oklab, var(--color-ink) 12%, transparent);
   }
 
   #d-list li::before {
     content: "";
-    width: 9px;
-    height: 9px;
+    width: 18px;
+    height: 18px;
     background: var(--acc);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
   }
 }
