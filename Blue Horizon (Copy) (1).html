@@ -1,0 +1,493 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Blue Horizon (Copy)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,600;112,800&family=Figtree:wght@400;500;600&family=Poppins:wght@400;500&display=swap">
+<style>
+/* Layout: one dark navy world from the logo; a full-bleed hero over a moving sea, then wide bands — division explorer, pit-to-market chain, company, contact. */
+:root{
+  color-scheme:dark;
+  --navy:#0a1633; --deep:#070f26; --panel:#101f45; --line:#24376a;
+  --ink:#f2f5fb; --muted:#a9b6d3; --blue:#4a90e2; --sky:#8fbdf0;
+  --ship:#4a90e2; --infra:#e3a63c; --mine:#d9773f; --comm:#3fbfa0;
+  --acc:var(--ship);
+  --display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --logo:"Poppins","Figtree",system-ui,sans-serif;
+  --wrap:1180px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--navy);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6}
+a{color:var(--sky)}
+h1,h2,h3{font-family:var(--display);font-stretch:112%;font-weight:800;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.01em}
+p{margin:0}
+.wrap{max-width:var(--wrap);margin-inline:auto;padding-inline:24px}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--sky)}
+:focus-visible{outline:3px solid var(--sky);outline-offset:3px;border-radius:4px}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(10,22,51,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:10px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.brand svg{width:54px;height:50px;flex:none}
+.brand b{font-family:var(--logo);font-weight:500;letter-spacing:.09em;font-size:19px;display:block;line-height:1.1}
+.brand small{font-family:var(--logo);font-size:8.5px;letter-spacing:.2em;color:var(--blue);display:block;margin-top:3px}
+.top nav{display:flex;gap:4px;flex-wrap:wrap}
+.top nav a{color:var(--muted);text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:6px}
+.top nav a:hover,.top nav a.on{color:var(--ink);background:var(--panel)}
+
+/* hero */
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--navy) 0%,#0c1c44 100%)}
+.hero canvas{position:absolute;left:0;bottom:0;width:100%;height:150px;display:block}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:center;padding-block:72px 200px}
+.hero h1{font-size:clamp(40px,6.4vw,84px)}
+.hero h1 em{font-style:normal;color:var(--blue)}
+.hero p.lead{font-size:clamp(17px,1.5vw,20px);color:var(--muted);max-width:54ch;margin-top:22px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:4px;font:600 16px var(--body);text-decoration:none;cursor:pointer;border:1px solid transparent}
+.btn.pri{background:var(--blue);color:#06122b}
+.btn.pri:hover{background:var(--sky)}
+.btn.sec{border-color:var(--line);color:var(--ink);background:transparent}
+.btn.sec:hover{border-color:var(--sky)}
+.lockup{text-align:center}
+.lockup svg{width:min(340px,80%);height:auto}
+.lockup b{display:block;font-family:var(--logo);font-weight:500;font-size:clamp(26px,3.2vw,40px);letter-spacing:.08em;margin-top:6px}
+.lockup span{display:block;font-family:var(--logo);font-size:clamp(9px,1vw,12px);letter-spacing:.26em;color:var(--sky);margin-top:10px}
+
+/* sections */
+section{padding-block:88px}
+.sec-head{display:flex;flex-direction:column;gap:14px;max-width:760px;margin-bottom:40px}
+.sec-head h2{font-size:clamp(30px,4vw,50px)}
+.sec-head p{color:var(--muted)}
+
+/* division explorer */
+#divisions{background:var(--deep)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tab{--c:var(--ship);appearance:none;text-align:left;cursor:pointer;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-top:4px solid var(--c);padding:16px 18px;font:600 15px var(--body);display:flex;flex-direction:column;gap:4px;min-height:84px}
+.tab strong{font-family:var(--display);font-stretch:112%;font-weight:800;font-size:21px;color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--c);color:#06122b;border-color:var(--c)}
+.tab[aria-selected="true"] strong{color:#06122b}
+.tab:hover{border-color:var(--c)}
+.stage{margin-top:14px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);background:var(--panel);border:1px solid var(--line)}
+.scene{position:relative;aspect-ratio:16/9;max-width:100%;align-self:center;background:#050b1c;overflow:hidden}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s}
+.scene svg.show{opacity:1}
+.scene .note{position:absolute;left:12px;bottom:10px;font-size:12px;color:#dfe6f2;background:rgba(5,11,28,.72);padding:4px 8px}
+.detail{padding:36px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.detail .eyebrow{color:var(--acc)}
+.detail h3{font-size:clamp(26px,3vw,38px)}
+.detail p{color:var(--muted)}
+.detail ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.detail li{display:grid;grid-template-columns:14px 1fr;gap:12px;align-items:baseline}
+.detail li::before{content:"";width:10px;height:10px;background:var(--acc);transform:translateY(-1px)}
+.drift{animation:drift 9s linear infinite}
+@keyframes drift{to{stroke-dashoffset:-120}}
+.bob{animation:bob 6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+
+/* chain */
+.chain{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:1px solid var(--line)}
+.step{--c:var(--ship);appearance:none;cursor:pointer;text-align:left;background:transparent;color:var(--muted);border:0;border-right:1px solid var(--line);padding:20px 18px;font:500 15px var(--body);display:flex;flex-direction:column;gap:8px;min-height:120px}
+.step:last-child{border-right:0}
+.step i{font-style:normal;font-family:var(--display);font-stretch:112%;font-weight:800;font-size:34px;color:var(--c);font-variant-numeric:tabular-nums;line-height:1}
+.step strong{color:var(--ink);font-size:17px}
+.step[aria-pressed="true"]{background:var(--panel);box-shadow:inset 0 -4px 0 var(--c)}
+.step:hover{background:var(--panel)}
+.chain-out{margin-top:14px;padding:26px 28px;background:var(--panel);border:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}
+.chip{font:600 13px var(--body);letter-spacing:.14em;text-transform:uppercase;color:#06122b;background:var(--acc);padding:6px 12px;white-space:nowrap}
+.chain-out p{color:var(--ink)}
+
+/* about */
+#about{background:var(--deep)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.cols h3{font-size:22px;margin-bottom:10px}
+.cols p{color:var(--muted)}
+.cols div{border-top:2px solid var(--blue);padding-top:20px}
+.facts{margin-top:48px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.fact{border:1px dashed var(--line);padding:16px;color:var(--muted);font-size:15px}
+.fact b{display:block;color:var(--ink);font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+
+/* contact */
+.contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:40px}
+.card{background:var(--panel);border:1px solid var(--line);padding:28px;display:flex;flex-direction:column;gap:16px;min-width:0}
+dl{margin:0;display:grid;gap:14px}
+dt{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--sky);font-weight:600}
+dd{margin:2px 0 0;user-select:all}
+label{font-weight:600;font-size:15px;display:flex;flex-direction:column;gap:6px}
+input,select,textarea{font:400 16px var(--body);color:var(--ink);background:var(--deep);border:1px solid var(--line);padding:12px;border-radius:4px;width:100%;min-height:48px}
+textarea{min-height:96px;resize:vertical}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:400 15px/1.5 var(--body);background:var(--deep);border:1px solid var(--line);padding:14px;color:var(--ink)}
+.hint{font-size:14px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media (max-width:900px){
+  .hero .wrap{grid-template-columns:minmax(0,1fr);padding-block:48px 180px}
+  .lockup{order:-1}.lockup svg{width:200px}
+  .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stage,.contact,.cols{grid-template-columns:minmax(0,1fr)}
+  .chain{grid-template-columns:minmax(0,1fr)}
+  .step{border-right:0;border-bottom:1px solid var(--line);min-height:0;flex-direction:row;align-items:center;gap:14px}
+  .step:last-child{border-bottom:0}
+  .step span{display:none}
+  .chain-out{grid-template-columns:minmax(0,1fr)}
+  .chip{justify-self:start}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  section{padding-block:60px}
+  .detail{padding:24px}
+}
+@media (max-width:520px){
+  .top nav a{padding:8px 8px;font-size:14px}
+  .row2{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.drift,.bob{animation:none}.scene svg{transition:none}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c1a3c"/><stop offset="0.5" stop-color="#0a1633"/><stop offset="1" stop-color="#070f26"/></linearGradient>
+<linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#dfe6f2"/><stop offset="1" stop-color="#9fb0cc"/></linearGradient>
+<linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfd9ea"/></linearGradient>
+<linearGradient id="blueF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3f7fd0"/><stop offset="1" stop-color="#173a7a"/></linearGradient>
+<linearGradient id="w1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5aa6ee"/><stop offset="1" stop-color="#2f74cf"/></linearGradient>
+<linearGradient id="w2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a6cc6"/><stop offset="1" stop-color="#1b4fa3"/></linearGradient>
+<linearGradient id="w3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#18408a"/><stop offset="1" stop-color="#12306b"/></linearGradient>
+<linearGradient id="lnL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3f86d6" stop-opacity="0"/><stop offset="1" stop-color="#3f86d6"/></linearGradient>
+<linearGradient id="lnR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3f86d6"/><stop offset="1" stop-color="#3f86d6" stop-opacity="0"/></linearGradient>
+</defs><symbol id="emblem" viewBox="0 0 300 280"><path d="M59.4,188.3 A100.0,100.0 0 1 1 196.9,234.3" fill="none" stroke="url(#ring)" stroke-width="7.5" stroke-linecap="round"/>
+<polygon points="150.0,146.0 150.0,129.0 193.8,102.2 167.0,146.0" fill="#0a1633" stroke="#0a1633" stroke-width="9.0" stroke-linejoin="miter"/>
+<polygon points="150.0,146.0 133.0,146.0 106.2,102.2 150.0,129.0" fill="#0a1633" stroke="#0a1633" stroke-width="9.0" stroke-linejoin="miter"/>
+<polygon points="150.0,146.0 150.0,163.0 106.2,189.8 133.0,146.0" fill="#0a1633" stroke="#0a1633" stroke-width="9.0" stroke-linejoin="miter"/>
+<polygon points="150.0,146.0 167.0,146.0 193.8,189.8 150.0,163.0" fill="#0a1633" stroke="#0a1633" stroke-width="9.0" stroke-linejoin="miter"/>
+<polygon points="150.0,146.0 193.8,102.2 150.0,129.0" fill="url(#silver)"/>
+<polygon points="150.0,146.0 193.8,102.2 167.0,146.0" fill="url(#blueF)"/>
+<polygon points="150.0,146.0 106.2,102.2 133.0,146.0" fill="url(#silver)"/>
+<polygon points="150.0,146.0 106.2,102.2 150.0,129.0" fill="url(#blueF)"/>
+<polygon points="150.0,146.0 106.2,189.8 150.0,163.0" fill="url(#silver)"/>
+<polygon points="150.0,146.0 106.2,189.8 133.0,146.0" fill="url(#blueF)"/>
+<polygon points="150.0,146.0 193.8,189.8 167.0,146.0" fill="url(#silver)"/>
+<polygon points="150.0,146.0 193.8,189.8 150.0,163.0" fill="url(#blueF)"/>
+<polygon points="150.0,146.0 135.9,131.9 150.0,10.0 164.1,131.9" fill="#0a1633" stroke="#0a1633" stroke-width="9.0" stroke-linejoin="miter"/>
+<polygon points="150.0,146.0 164.1,131.9 292.0,146.0 164.1,160.1" fill="#0a1633" stroke="#0a1633" stroke-width="9.0" stroke-linejoin="miter"/>
+<polygon points="150.0,146.0 135.9,160.1 8.0,146.0 135.9,131.9" fill="#0a1633" stroke="#0a1633" stroke-width="9.0" stroke-linejoin="miter"/>
+<polygon points="150.0,146.0 164.1,160.1 150.0,212.0 135.9,160.1" fill="#0a1633" stroke="#0a1633" stroke-width="9.0" stroke-linejoin="miter"/>
+<polygon points="150.0,146.0 150.0,10.0 135.9,131.9" fill="url(#silver)"/>
+<polygon points="150.0,146.0 150.0,10.0 164.1,131.9" fill="url(#blueF)"/>
+<polygon points="150.0,146.0 292.0,146.0 164.1,131.9" fill="url(#silver)"/>
+<polygon points="150.0,146.0 292.0,146.0 164.1,160.1" fill="url(#blueF)"/>
+<polygon points="150.0,146.0 8.0,146.0 135.9,160.1" fill="url(#silver)"/>
+<polygon points="150.0,146.0 8.0,146.0 135.9,131.9" fill="url(#blueF)"/>
+<polygon points="150.0,146.0 150.0,212.0 164.1,160.1" fill="url(#silver)"/>
+<polygon points="150.0,146.0 150.0,212.0 135.9,160.1" fill="url(#blueF)"/>
+<path d="M150.0,146.0 h1.0 v1.0 h-1.0 Z" fill="#0a1633" opacity="0"/>
+<path d="M20.0,190.0 C101.6,160.0 169.6,251.0 292.0,218.0 C177.8,285.0 96.2,211.0 20.0,190.0 Z" fill="#0a1633"/>
+<path d="M28.0,204.0 C100.6,178.0 161.1,262.6 270.0,234.0 C168.4,282.6 95.8,208.0 28.0,204.0 Z" fill="url(#w3)"/>
+<path d="M20.0,194.0 C99.8,166.0 166.3,252.8 286.0,222.0 C174.3,274.8 94.5,199.0 20.0,194.0 Z" fill="url(#w2)"/>
+<path d="M32.0,186.0 C100.4,162.0 157.4,236.4 260.0,210.0 C164.2,249.4 95.8,181.5 32.0,186.0 Z" fill="url(#w1)"/></symbol></svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#home" aria-label="Blue Horizon home">
+      <svg viewBox="0 0 300 280" aria-hidden="true"><use href="#emblem"/></svg>
+      <span><b>BLUE HORIZON</b><small>SHIPPING • INFRA • MINING • COMMODITIES</small></span>
+    </a>
+    <nav aria-label="Main">
+      <a href="#divisions">Divisions</a>
+      <a href="#chain">Pit to market</a>
+      <a href="#about">Company</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="home">
+<div class="hero">
+  <canvas id="sea" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Shipping • Infra • Mining • Commodities</p>
+      <h1 style="margin-top:18px">From pit to port <em>to market.</em></h1>
+      <p class="lead">Blue Horizon brings four businesses under one flag. We mine the material, build and run the infrastructure that moves it, ship it, and trade it.</p>
+      <div class="cta">
+        <a class="btn pri" href="#divisions">Explore our divisions</a>
+        <a class="btn sec" href="#contact">Make an enquiry</a>
+      </div>
+    </div>
+    <div class="lockup">
+      <svg viewBox="0 0 300 280" role="img" aria-label="Blue Horizon compass and waves emblem"><use href="#emblem"/></svg>
+      <b>BLUE HORIZON</b>
+      <span>SHIPPING • INFRA • MINING • COMMODITIES</span>
+    </div>
+  </div>
+</div>
+
+<section id="divisions">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Our divisions</p>
+      <h2>Four businesses, each with its own job.</h2>
+      <p>Pick a division to see what it does.</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Divisions">
+      <button class="tab" role="tab" id="t-shipping" data-k="shipping" style="--c:var(--ship)" aria-selected="true" aria-controls="stage"><strong>Shipping</strong>Cargo on the water</button>
+      <button class="tab" role="tab" id="t-infra" data-k="infra" style="--c:var(--infra)" aria-selected="false" aria-controls="stage" tabindex="-1"><strong>Infra</strong>Jetties, yards and roads</button>
+      <button class="tab" role="tab" id="t-mining" data-k="mining" style="--c:var(--mine)" aria-selected="false" aria-controls="stage" tabindex="-1"><strong>Mining</strong>Ore from the ground</button>
+      <button class="tab" role="tab" id="t-commodities" data-k="commodities" style="--c:var(--comm)" aria-selected="false" aria-controls="stage" tabindex="-1"><strong>Commodities</strong>Supply and trade</button>
+    </div>
+    <div class="stage" id="stage" role="tabpanel" aria-labelledby="t-shipping">
+      <div class="scene">
+        <!-- SHIPPING -->
+        <svg class="show" data-k="shipping" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of a bulk carrier at sea under a full moon">
+          <defs><linearGradient id="skyS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081430"/><stop offset="1" stop-color="#1f4f9a"/></linearGradient></defs>
+          <rect width="800" height="450" fill="url(#skyS)"/>
+          <circle cx="620" cy="120" r="48" fill="#e6eefb"/>
+          <circle cx="620" cy="120" r="78" fill="#e6eefb" opacity=".08"/>
+          <rect y="290" width="800" height="160" fill="#123a78"/>
+          <g class="bob">
+            <rect x="204" y="150" width="20" height="26" fill="#4a90e2"/>
+            <rect x="194" y="174" width="42" height="26" fill="#ffffff"/>
+            <rect x="180" y="198" width="72" height="66" fill="#ffffff"/>
+            <g fill="#0a1633"><rect x="190" y="208" width="52" height="5"/><rect x="190" y="222" width="52" height="5"/></g>
+            <g fill="#b9c6dc"><rect x="282" y="248" width="54" height="14"/><rect x="350" y="248" width="54" height="14"/><rect x="418" y="248" width="54" height="14"/><rect x="486" y="248" width="54" height="14"/><rect x="554" y="248" width="54" height="14"/></g>
+            <g stroke="#dfe6f2" stroke-width="5" fill="none"><path d="M342,262 V206 L300,232"/><path d="M478,262 V206 L436,232"/><path d="M614,262 V206 L572,232"/></g>
+            <polygon points="150,262 676,256 624,318 186,318" fill="#eef2f9"/>
+          </g>
+          <rect y="304" width="800" height="146" fill="#0f2d63"/>
+          <g stroke="#8fbdf0" stroke-width="3" fill="none" stroke-dasharray="46 74" opacity=".55">
+            <path class="drift" d="M0,330 H800"/><path class="drift" d="M-40,366 H800" style="animation-duration:12s"/><path class="drift" d="M-20,408 H800" style="animation-duration:15s"/>
+          </g>
+        </svg>
+        <!-- INFRA -->
+        <svg data-k="infra" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of a loading jetty with a conveyor and ship loader">
+          <defs><linearGradient id="skyI" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1730"/><stop offset="1" stop-color="#4a556f"/></linearGradient></defs>
+          <rect width="800" height="450" fill="url(#skyI)"/>
+          <rect y="352" width="800" height="98" fill="#14284f"/>
+          <polygon points="570,300 800,300 800,372 600,372" fill="#1c2c52"/>
+          <g fill="#8794ac"><rect x="30" y="314" width="12" height="90"/><rect x="110" y="314" width="12" height="90"/><rect x="190" y="314" width="12" height="90"/><rect x="270" y="314" width="12" height="90"/><rect x="350" y="314" width="12" height="90"/><rect x="430" y="314" width="12" height="90"/><rect x="510" y="314" width="12" height="90"/></g>
+          <rect x="0" y="298" width="560" height="18" fill="#d5dcea"/>
+          <g stroke="#8794ac" stroke-width="5"><path d="M70,298 V246"/><path d="M190,298 V230"/><path d="M310,298 V214"/></g>
+          <polygon points="0,238 430,180 430,198 0,256" fill="#e3a63c"/>
+          <rect x="424" y="140" width="40" height="158" fill="#eef2f9"/>
+          <g stroke="#0d1730" stroke-width="4"><path d="M424,180 L464,220 M464,180 L424,220 M424,230 L464,270 M464,230 L424,270"/></g>
+          <polygon points="464,166 700,198 700,210 464,186" fill="#e3a63c"/>
+          <path d="M444,140 L444,96 L640,190" stroke="#eef2f9" stroke-width="4" fill="none"/>
+          <rect x="686" y="208" width="14" height="70" fill="#eef2f9"/>
+          <polygon points="662,300 724,300 693,274" fill="#d9773f"/>
+          <g stroke="#8fbdf0" stroke-width="3" stroke-dasharray="40 70" opacity=".45"><path class="drift" d="M0,392 H800"/><path class="drift" d="M-30,424 H800" style="animation-duration:13s"/></g>
+        </svg>
+        <!-- MINING -->
+        <svg data-k="mining" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of an open-pit mine with stepped benches and a haul truck">
+          <defs><linearGradient id="skyM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1730"/><stop offset="1" stop-color="#8a4326"/></linearGradient></defs>
+          <rect width="800" height="450" fill="url(#skyM)"/>
+          <circle cx="170" cy="150" r="40" fill="#f3c26a"/>
+          <polygon points="0,190 800,190 800,450 0,450" fill="#5a2c1a"/>
+          <polygon points="0,190 800,190 740,238 60,238" fill="#c9774a"/>
+          <polygon points="60,250 740,250 680,298 120,298" fill="#b56539"/>
+          <polygon points="120,310 680,310 620,358 180,358" fill="#9c532d"/>
+          <polygon points="180,370 620,370 570,412 230,412" fill="#834423"/>
+          <polygon points="230,422 570,422 570,450 230,450" fill="#3d1d11"/>
+          <g>
+            <polygon points="470,268 560,268 548,290 480,290" fill="#f0c04a"/>
+            <rect x="548" y="276" width="26" height="18" fill="#f0c04a"/>
+            <rect x="556" y="280" width="12" height="7" fill="#0d1730"/>
+            <circle cx="494" cy="296" r="9" fill="#141414"/><circle cx="556" cy="296" r="9" fill="#141414"/>
+            <polygon points="478,268 500,252 540,252 554,268" fill="#5a2c1a"/>
+          </g>
+          <g>
+            <rect x="286" y="340" width="54" height="14" fill="#141414"/>
+            <rect x="296" y="318" width="34" height="22" fill="#f0c04a"/>
+            <path d="M326,324 L372,300 L392,330" stroke="#f0c04a" stroke-width="7" fill="none"/>
+            <polygon points="384,328 402,328 396,344 386,344" fill="#141414"/>
+          </g>
+        </svg>
+        <!-- COMMODITIES -->
+        <svg data-k="commodities" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of bulk stockpiles under a stacking conveyor">
+          <defs><linearGradient id="skyC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081430"/><stop offset="1" stop-color="#17635a"/></linearGradient></defs>
+          <rect width="800" height="450" fill="url(#skyC)"/>
+          <rect y="350" width="800" height="100" fill="#0b2228"/>
+          <path d="M40,350 L170,210 Q190,192 210,210 L340,350 Z" fill="#b5532f"/>
+          <path d="M250,350 L390,180 Q410,160 430,180 L570,350 Z" fill="#2a2f38"/>
+          <path d="M490,350 L620,226 Q640,208 660,226 L780,350 Z" fill="#dcd6c6"/>
+          <path d="M170,210 Q190,192 210,210 L236,238 L190,232 L150,232 Z" fill="#cf6a40"/>
+          <path d="M390,180 Q410,160 430,180 L456,212 L410,204 L366,210 Z" fill="#3c434f"/>
+          <path d="M620,226 Q640,208 660,226 L684,250 L640,244 L598,248 Z" fill="#f1ecdf"/>
+          <polygon points="600,96 800,60 800,76 600,112" fill="#3fbfa0"/>
+          <g stroke="#a9b6d3" stroke-width="5"><path d="M700,92 V350"/><path d="M770,80 V350"/><path d="M700,160 L770,220 M770,160 L700,220 M700,240 L770,300 M770,240 L700,300" stroke-width="3"/></g>
+          <g fill="#2a2f38"><circle cx="606" cy="130" r="4"/><circle cx="612" cy="152" r="4"/><circle cx="622" cy="176" r="4"/></g>
+        </svg>
+        <span class="note">Illustration. Replace with your own site photo.</span>
+      </div>
+      <div class="detail" id="detail" aria-live="polite">
+        <p class="eyebrow" id="d-eye">Shipping</p>
+        <h3 id="d-title">Cargo moved by sea, on schedule.</h3>
+        <p id="d-text">Our shipping arm carries dry bulk cargo between ports and coastal jetties. We plan the voyage, handle the paperwork and keep you informed from loading to discharge.</p>
+        <ul id="d-list"><li>Dry bulk coastal and ocean transport</li><li>Barge and transhipment operations</li><li>Vessel chartering and voyage planning</li><li>Port agency and cargo documentation</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="chain">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Pit to market</p>
+      <h2>One chain, handed from division to division.</h2>
+      <p>Because the four businesses sit in one group, cargo does not wait between contractors. Select a stage to see who carries it.</p>
+    </div>
+    <div class="chain" id="steps">
+      <button class="step" data-i="0" style="--c:var(--mine)" aria-pressed="true"><i>1</i><strong>Extract</strong><span>Mining</span></button>
+      <button class="step" data-i="1" style="--c:var(--infra)" aria-pressed="false"><i>2</i><strong>Haul and stockpile</strong><span>Infra</span></button>
+      <button class="step" data-i="2" style="--c:var(--infra)" aria-pressed="false"><i>3</i><strong>Load at the jetty</strong><span>Infra</span></button>
+      <button class="step" data-i="3" style="--c:var(--ship)" aria-pressed="false"><i>4</i><strong>Sail</strong><span>Shipping</span></button>
+      <button class="step" data-i="4" style="--c:var(--comm)" aria-pressed="false"><i>5</i><strong>Deliver and trade</strong><span>Commodities</span></button>
+    </div>
+    <div class="chain-out" id="chain-out" aria-live="polite" style="--acc:var(--mine)">
+      <span class="chip" id="c-chip">Mining</span>
+      <p id="c-text">Ore is drilled, excavated and graded at the mine. Each lot is sampled so its quality is known before it moves.</p>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Company</p>
+      <h2>How we work.</h2>
+    </div>
+    <div class="cols">
+      <div><h3>Safety comes first</h3><p>Mines, jetties and ships are hazardous places. Every shift starts with safety, and no cargo is worth an injury.</p></div>
+      <div><h3>We do what we commit to</h3><p>Customers plan their plants and sales around our deliveries. We give realistic dates and then meet them.</p></div>
+      <div><h3>Clear numbers</h3><p>Tonnage, grade and timing are measured and shared openly, so both sides work from the same figures.</p></div>
+    </div>
+    <div class="facts" aria-label="Company details to be filled in">
+      <div class="fact"><b>Founded</b>[Year]</div>
+      <div class="fact"><b>Head office</b>[City, State]</div>
+      <div class="fact"><b>Operating sites</b>[Mines, jetties, ports]</div>
+      <div class="fact"><b>Registration</b>[CIN / GSTIN]</div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Contact</p>
+      <h2>Talk to the right division.</h2>
+      <p>Write your enquiry here, copy it, and send it to us by email or WhatsApp.</p>
+    </div>
+    <div class="contact">
+      <div class="card">
+        <dl>
+          <div><dt>Office</dt><dd>[Office address]</dd></div>
+          <div><dt>Phone</dt><dd>[Phone number]</dd></div>
+          <div><dt>Email</dt><dd>[Email address]</dd></div>
+          <div><dt>Hours</dt><dd>[Working hours]</dd></div>
+        </dl>
+      </div>
+      <form class="card" id="enq" autocomplete="off">
+        <div class="row2">
+          <label for="f-name">Your name<input id="f-name" type="text"></label>
+          <label for="f-co">Company<input id="f-co" type="text"></label>
+        </div>
+        <label for="f-div">Division<select id="f-div"><option>Shipping</option><option>Infra</option><option>Mining</option><option>Commodities</option></select></label>
+        <label for="f-msg">What do you need?<textarea id="f-msg"></textarea></label>
+        <pre id="f-out" aria-label="Enquiry preview"></pre>
+        <div class="cta" style="margin-top:0"><button class="btn pri" type="submit">Copy enquiry</button><span class="hint" id="f-hint" role="status">Nothing is sent from this page.</span></div>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>© Blue Horizon</span><span>Shipping • Infra • Mining • Commodities</span></div></footer>
+
+<script>
+(function(){
+  var D={
+    shipping:{c:'--ship',eye:'Shipping',title:'Cargo moved by sea, on schedule.',text:'Our shipping arm carries dry bulk cargo between ports and coastal jetties. We plan the voyage, handle the paperwork and keep you informed from loading to discharge.',list:['Dry bulk coastal and ocean transport','Barge and transhipment operations','Vessel chartering and voyage planning','Port agency and cargo documentation']},
+    infra:{c:'--infra',eye:'Infra',title:'The jetties, yards and roads that keep cargo moving.',text:'Our infrastructure arm builds and operates the assets between the mine and the ship. A well-run jetty turns vessels around faster and cuts waiting costs for everyone.',list:['Jetty and berth operations','Stockyards, conveyors and loading equipment','Haul roads and site development','Heavy machinery and maintenance']},
+    mining:{c:'--mine',eye:'Mining',title:'Ore extracted safely and to grade.',text:'Our mining arm runs open-pit operations from drilling through to dispatch. We plan each bench carefully, sample every lot and restore the land we work.',list:['Open-pit excavation and haulage','Crushing, screening and grading','Sampling and quality control','Mine planning and land restoration']},
+    commodities:{c:'--comm',eye:'Commodities',title:'Bulk materials sourced, stocked and supplied.',text:'Our commodities arm connects producers with buyers. Because we control the mining, handling and shipping, we can commit to quantity, quality and delivery dates.',list:['Sourcing and supply of bulk minerals','Stockpile and inventory management','Quality inspection and certification','Domestic and export sales contracts']}
+  };
+  var order=['shipping','infra','mining','commodities'];
+  var tabs=[].slice.call(document.querySelectorAll('.tab'));
+  var stage=document.getElementById('stage');
+  function show(k,focus){
+    var d=D[k]; if(!d) return;
+    tabs.forEach(function(t){var on=t.dataset.k===k;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;if(on&&focus)t.focus();});
+    document.querySelectorAll('.scene svg').forEach(function(s){s.classList.toggle('show',s.dataset.k===k);});
+    stage.style.setProperty('--acc','var('+d.c+')');
+    stage.setAttribute('aria-labelledby','t-'+k);
+    document.getElementById('d-eye').textContent=d.eye;
+    document.getElementById('d-title').textContent=d.title;
+    document.getElementById('d-text').textContent=d.text;
+    var ul=document.getElementById('d-list');ul.textContent='';
+    d.list.forEach(function(x){var li=document.createElement('li');li.textContent=x;ul.appendChild(li);});
+  }
+  tabs.forEach(function(t){
+    t.addEventListener('click',function(){show(t.dataset.k);});
+    t.addEventListener('keydown',function(e){
+      var i=order.indexOf(t.dataset.k);
+      if(e.key==='ArrowRight'){show(order[(i+1)%4],true);e.preventDefault();}
+      if(e.key==='ArrowLeft'){show(order[(i+3)%4],true);e.preventDefault();}
+    });
+  });
+  var h=(location.hash||'').slice(1);
+  if(D[h]){show(h);document.getElementById('divisions').scrollIntoView();}
+
+  var C=[
+    ['Mining','--mine','Ore is drilled, excavated and graded at the mine. Each lot is sampled so its quality is known before it moves.'],
+    ['Infra','--infra','Trucks carry the ore along our haul roads to the stockyard, where it is stacked by grade and kept ready for the next vessel.'],
+    ['Infra','--infra','At the jetty, conveyors and loaders move cargo from the stockpile into the barge or ship. Tonnage is measured as it loads.'],
+    ['Shipping','--ship','The vessel sails with its documents in order. We track the voyage and tell the buyer when to expect arrival.'],
+    ['Commodities','--comm','Cargo is discharged, inspected against the contract and handed to the buyer. Payment and paperwork are closed out.']
+  ];
+  var steps=[].slice.call(document.querySelectorAll('.step'));
+  steps.forEach(function(s){s.addEventListener('click',function(){
+    var c=C[+s.dataset.i];
+    steps.forEach(function(x){x.setAttribute('aria-pressed',x===s);});
+    document.getElementById('chain-out').style.setProperty('--acc','var('+c[1]+')');
+    document.getElementById('c-chip').textContent=c[0];
+    document.getElementById('c-text').textContent=c[2];
+  });});
+
+  var f=document.getElementById('enq'),out=document.getElementById('f-out'),hint=document.getElementById('f-hint');
+  function v(id){return document.getElementById(id).value.trim();}
+  function build(){
+    out.textContent='Enquiry for Blue Horizon – '+v('f-div')+'\n'+
+      'From: '+(v('f-name')||'[your name]')+(v('f-co')?', '+v('f-co'):'')+'\n\n'+
+      (v('f-msg')||'[your message]');
+  }
+  f.addEventListener('input',build);build();
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var done=function(){hint.textContent='Copied. Paste it into an email or WhatsApp message to us.';};
+    var fail=function(){var r=document.createRange();r.selectNodeContents(out);var s=getSelection();s.removeAllRanges();s.addRange(r);hint.textContent='Text selected. Copy it with your device’s copy command.';};
+    try{navigator.clipboard.writeText(out.textContent).then(done,fail);}catch(err){fail();}
+  });
+
+  var links=[].slice.call(document.querySelectorAll('.top nav a'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id);});});},{rootMargin:'-40% 0px -55% 0px'});
+    document.querySelectorAll('section').forEach(function(s){io.observe(s);});
+  }
+
+  var cv=document.getElementById('sea'),cx=cv.getContext('2d');
+  var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var L=[['#173f86',.30,26,.0060,.5],['#1f56ad',.48,20,.0085,.8],['#2f74cf',.66,15,.0110,1.2],['#0a1633',.86,10,.0150,1.6]];
+  function draw(t){
+    var w=cv.clientWidth,h=cv.clientHeight,r=Math.min(window.devicePixelRatio||1,2);
+    if(cv.width!==Math.round(w*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r);}
+    cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,w,h);
+    L.forEach(function(l,i){
+      cx.beginPath();cx.moveTo(0,h);
+      for(var x=0;x<=w;x+=8){cx.lineTo(x,h*l[1]+Math.sin(x*l[3]+t*l[4]+i*1.7)*l[2]+Math.sin(x*l[3]*2.3+t*l[4]*.6)*l[2]*.3);}
+      cx.lineTo(w,h);cx.closePath();cx.fillStyle=l[0];cx.fill();
+    });
+  }
+  draw(0);
+  if(!still){(function loop(ms){draw(ms/1400);requestAnimationFrame(loop);})(0);}
+  else window.addEventListener('resize',function(){draw(0);});
+})();
+</script>
+
+</body></html>
