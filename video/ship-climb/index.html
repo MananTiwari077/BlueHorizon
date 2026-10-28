@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0a0b0c; }
+      #root { position: relative; width: 100%; height: 100%; }
+      #sea { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: block; }
+    </style>
+  </head>
+  <body>
+    <!--
+      Blue Horizon hero pull-up: top-down over a container ship on open ocean.
+      The camera climbs from a close view (0–2.3 s, mist drifts past), then cloud
+      slides in from the edges and the last frame is almost all cloud grey (#e2dedd).
+      Everything is drawn in one fragment shader as a pure function of time.
+    -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="5.04" data-width="1920" data-height="1080">
+      <canvas id="sea" class="clip" width="1920" height="1080" data-start="0" data-duration="5.04" data-track-index="0"></canvas>
+    </div>
+
+    <script id="frag" type="x-shader/x-fragment">
+      precision highp float;
+      uniform vec2 uRes;
+      uniform float uT;      // seconds
+      uniform float uViewH;  // metres covered by the frame height
+      uniform float uShipY;  // ship (and camera) position along world y
+      uniform float uCloud;  // 0..1 cloud take-over
+
+      vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }
+      float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+      float vnoise(vec2 p){
+        vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3. - 2. * f);
+        float a = hash12(i), b = hash12(i + vec2(1., 0.)), c = hash12(i + vec2(0., 1.)), d = hash12(i + vec2(1., 1.));
+        return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+      }
+      const mat2 ROT = mat2(1.6, 1.2, -1.2, 1.6);
+      float fbm(vec2 p){ float s = 0., a = .5; for(int i = 0; i < 6; i++){ s += a * vnoise(p); p = ROT * p; a *= .5; } return s; }
+      // fbm that fades octaves smaller than a pixel (fp = pixel size in noise units)
+      float fbmL(vec2 p, float fp){
+        float s = 0., a = .5, f = 1.;
+        for(int i = 0; i < 5; i++){
+          float w = clamp(1.5 - fp * f * 2.5, 0., 1.);
+          s += a * mix(.5, vnoise(p), w); p = ROT * p; a *= .5; f *= 2.;
+        }
+        return s;
+      }
+      float fill(float d, float px){ return clamp(.5 - d / px, 0., 1.); }
+      float sdBox(vec2 p, vec2 b){ vec2 d = abs(p) - b; return length(max(d, 0.)) + min(max(d.x, d.y), 0.); }
+
+      const vec3 SUN = vec3(-0.50, 0.36, 0.79);
+
+      // ---------- ship geometry (local metres, bow toward +y, 200 m x 32 m) ----------
+      float hullW(float y){
+        if(y > 48.){ float u = clamp((y - 48.) / 52., 0., 1.); return 16. * pow(max(1. - u * u, 0.), .62); }
+        if(y < -93.){ float u = clamp((-93. - y) / 7., 0., 1.); return 16. * sqrt(max(1. - pow(u, 4.), 0.)); }
+        return 16.;
+      }
+      float hullD(vec2 p){ return max(abs(p.x) - hullW(clamp(p.y, -100., 100.)), abs(p.y) - 100.); }
+
+      vec3 boxColor(float h){
+        if(h < .27) return lin(vec3(.71, .22, .18));   // red
+        if(h < .49) return lin(vec3(.90, .89, .86));   // white
+        if(h < .58) return lin(vec3(.48, .17, .15));   // maroon
+        if(h < .68) return lin(vec3(.18, .36, .54));   // blue
+        if(h < .77) return lin(vec3(.56, .59, .61));   // grey
+        if(h < .84) return lin(vec3(.77, .41, .17));   // orange
+        if(h < .90) return lin(vec3(.18, .48, .45));   // teal
+        if(h < .95) return lin(vec3(.78, .63, .24));   // yellow
+        return lin(vec3(.24, .35, .25));               // green
+      }
+      float tierAt(float b, float r){
+        if(r < 0. || r > 10. || b < 0. || b > 9.) return 0.;
+        float t = floor(hash12(vec2(b, r) * 1.7 + 11.) * 7.);
+        float cap = 6. - max(b - 7., 0.) * 1.5;      // lower stacks toward the bow
+        return min(t, cap);
+      }
+
+      // returns rgb (linear) and coverage
+      vec4 ship(vec2 p, float px){
+        float d = hullD(p);
+        float cov = fill(d, px);
+        if(cov <= 0.) return vec4(0.);
+        vec3 deck = lin(vec3(.24, .29, .27));
+        vec3 col = deck;
+        // forecastle and stern decks
+        if(p.y > 63.) col = lin(vec3(.25, .33, .29));
+        if(p.y < -94.) col = lin(vec3(.27, .29, .28));
+
+        // container block
+        float y0 = -66., pitch = 12.9;
+        float by = (p.y - y0) / pitch, b = floor(by);
+        if(b >= 0. && b <= 9.){
+          float ly = (by - b) * pitch;
+          bool front = mod(b, 2.) < .5;
+          float g0 = front ? .95 : .2, g1 = front ? .2 : .95;
+          // lashing bridge between bay pairs
+          if((front && ly < g0) || (!front && ly > pitch - g1)) col = lin(vec3(.40, .42, .44)) * (.8 + .2 * step(.5, fract(p.x / 1.3)));
+          else col = lin(vec3(.12, .14, .14)); // gaps read as shadow
+          float rx = p.x / 2.6 + 5.5, r = floor(rx);
+          if(r >= 0. && r <= 10.){
+            float lx = (rx - r) * 2.6 - 1.3;
+            float xEdge = abs((r - 5.) * 2.6) + 1.3;
+            float yA = y0 + b * pitch, yB = yA + pitch;
+            if(xEdge < min(hullW(yA), hullW(yB)) - .9){
+              float cy = (g0 + pitch - g1) * .5, hy = (pitch - g0 - g1) * .5;
+              vec2 q = vec2(lx, ly - cy);
+              float t = tierAt(b, r);
+              float dc = sdBox(q, vec2(1.22, hy));
+              float c = fill(dc, px);
+              vec3 top;
+              if(t < .5){
+                top = lin(vec3(.30, .36, .33)); // empty slot: hatch cover
+              } else {
+                float h = hash12(vec2(b, r) + vec2(t * 3.1, 7.));
+                bool split = hash12(vec2(b, r) + 7.7) < .32;
+                if(split && q.y > 0.) h = hash12(vec2(b, r) + vec2(t, 19.));
+                top = boxColor(h) * (.80 + .045 * t);
+                // roof corrugation, faded once it gets smaller than a few pixels
+                float cg = clamp(.45 / (px * 3.) - .5, 0., 1.);
+                top *= 1. - cg * .07 * (.5 + .5 * sin(ly * 6.2832 / .45));
+                // 20 ft seam
+                if(split) top *= 1. - .55 * (1. - smoothstep(0., max(.08, px * .7), abs(q.y)));
+                // edge darkening
+                top *= 1. - .35 * (1. - smoothstep(0., max(.14, px * .8), -dc));
+                // shadows cast by taller neighbouring stacks (sun from -x, +y)
+                float tx = tierAt(b, r - 1.), ty = tierAt(b + 1., r);
+                float sx = max(tx - t, 0.) * 1.6, sy = max(ty - t, 0.) * 1.1;
+                float shx = 1. - smoothstep(-1.22 + sx - px, -1.22 + sx + px, q.x);
+                float shy = smoothstep(hy - sy - px, hy - sy + px, q.y);
+                top *= 1. - .45 * max(shx * step(.5, sx), shy * step(.5, sy));
+              }
+              col = mix(col, top, c);
+            }
+          }
+        }
+
+        // superstructure: accommodation block, bridge wings, funnel
+        float acc = sdBox(p - vec2(0., -79.), vec2(11., 6.));
+        float wing = sdBox(p - vec2(0., -73.5), vec2(15.6, 1.5));
+        float sup = min(acc, wing);
+        vec3 white = lin(vec3(.91, .90, .87));
+        float roofDetail = .93 + .07 * step(.5, fract((p.x + 40.) / 3.3));
+        vec3 supCol = white * roofDetail * (1. - .25 * (1. - smoothstep(0., max(.2, px), -sup)));
+        // shadow of the block falling aft onto the deck
+        float supSh = fill(sdBox(p - vec2(4.5, -86.), vec2(11., 6.)), px * 2. + 1.5);
+        col *= 1. - .5 * supSh * step(.5, 1. - fill(sup, px));
+        col = mix(col, supCol, fill(sup, px));
+        float fun = sdBox(p - vec2(0., -91.), vec2(3.2, 2.6)) - .6;
+        col = mix(col, lin(vec3(.12, .22, .36)), fill(fun, px));
+        col = mix(col, lin(vec3(.06, .06, .07)), fill(sdBox(p - vec2(0., -91.), vec2(1.9, 1.4)), px));
+        // anchor gear on the forecastle
+        col = mix(col, lin(vec3(.10, .11, .11)), fill(length(vec2(abs(p.x) - 4.6, p.y - 86.)) - 1.3, px));
+        col = mix(col, lin(vec3(.52, .54, .55)), fill(sdBox(p - vec2(0., 66.), vec2(13.5, .5)), px));
+        // hull rim
+        vec3 rim = lin(vec3(.45, .12, .10));
+        col = mix(col, rim, smoothstep(-.9 - px, -.6, d));
+        return vec4(col, cov);
+      }
+
+      // ---------- ocean ----------
+      vec2 waveGrad(vec2 w, float t, float fp){
+        vec2 g = vec2(0.);
+        for(int i = 0; i < 11; i++){
+          float fi = float(i);
+          float lambda = 80. * pow(.76, fi);
+          float ang = .55 + (hash12(vec2(fi, 3.7)) - .5) * 2.4;
+          vec2 dir = vec2(cos(ang), sin(ang));
+          float k = 6.2832 / lambda, om = sqrt(9.81 * k);
+          float a = lambda * .0105 * mix(.45, 1., smoothstep(2., 6., fi));
+          float lod = clamp(lambda / (fp * 4.) - 1., 0., 1.);
+          float ph = dot(dir, w) * k - om * t + hash12(vec2(fi, 9.1)) * 6.2832;
+          g += lod * a * k * dir * cos(ph);
+        }
+        // irregular small ripples from noise so the surface does not read as a woven pattern
+        float e = 1.2;
+        vec2 rq = w / 3.2 + vec2(t * .35, -t * .2);
+        float rf = clamp(3.2 / (fp * 4.) - 1., 0., 1.);
+        float n0 = fbmL(rq, fp / 3.2);
+        g += rf * .32 * vec2(fbmL(rq + vec2(e / 3.2, 0.), fp / 3.2) - n0, fbmL(rq + vec2(0., e / 3.2), fp / 3.2) - n0) / e * 3.2;
+        // broad irregular swell texture so higher views do not resolve into a regular weave
+        vec2 bq = w / 16. + vec2(-t * .12, t * .08);
+        bq += 1.3 * vec2(fbm(w / 90. + 4.2), fbm(w / 90. + 9.7));
+        float bf = clamp(16. / (fp * 3.) - 1., 0., 1.);
+        float b0 = fbmL(bq, fp / 16.);
+        g += bf * .9 * vec2(fbmL(bq + vec2(.08, 0.), fp / 16.) - b0, fbmL(bq + vec2(0., .08), fp / 16.) - b0) / .08 / 16. * 16.;
+        return g;
+      }
+
+      vec3 ocean(vec2 w, vec2 p, float t, float px){
+        float slick = fbm(w / 420. + vec2(3.1, 1.7));
+        vec2 g = waveGrad(w, t, px) * mix(.75, 1.25, slick);
+        vec3 n = normalize(vec3(-g, 1.));
+        vec3 deep = mix(lin(vec3(.035, .16, .24)), lin(vec3(.05, .21, .29)), smoothstep(.3, .7, slick));
+        float lit = 1. + 2.6 * (dot(n, SUN) - SUN.z);
+        vec3 col = deep * clamp(lit, .35, 2.2);
+        vec3 H = normalize(SUN + vec3(0., 0., 1.));
+        float spec = smoothstep(.9985, .9998, dot(n, H)) * 1.6;
+        col += lin(vec3(1., .97, .9)) * spec * clamp(.18 / px, .15, 1.);
+        col += lin(vec3(.45, .62, .74)) * .9 * pow(1. - n.z, 2.);
+
+        // wake, bow wave and hull foam (shape from ship coords, texture from world coords so it stays on the water)
+        float fp = px;
+        float foam = 0., aer = 0.;
+        float s = -(p.y + 100.);
+        float wd = 13. + max(s, 0.) * .085;
+        float wm = (1. - smoothstep(wd * .45, wd, abs(p.x))) * smoothstep(-6., 4., s);
+        float fade = exp(-max(s, 0.) / 650.);
+        float wn = fbmL(vec2(w.x / 4.5, w.y / 16.), fp / 4.5);
+        foam += wm * fade * smoothstep(.48, .82, wn + .22 * exp(-max(s, 0.) / 90.)) * .85;
+        aer += wm * fade;
+        float dB = 100. - p.y;
+        if(dB > 0.){
+          float arm = abs(p.x) - (14. + dB * .36);
+          float aw = 1.6 + dB * .035;
+          float am = exp(-arm * arm / (aw * aw)) * exp(-dB / 380.) * .7;
+          foam += am * smoothstep(.55, .85, fbmL(w / 3.5, fp / 3.5) + .1);
+          aer += am * .6;
+        }
+        float hd = hullD(p);
+        float side = (1. - smoothstep(0., 1.8 + .02 * max(p.y + 100., 0.), hd)) * step(0., hd) * (1. - smoothstep(98., 106., p.y));
+        foam += side * smoothstep(.45, .8, fbmL(w / 2.2, fp / 2.2) + .08 + .25 * smoothstep(60., 100., p.y));
+        aer += side * .6;
+        col = mix(col, lin(vec3(.10, .40, .45)), clamp(aer, 0., 1.) * .45);
+        col = mix(col, lin(vec3(.86, .91, .92)), clamp(foam, 0., 1.) * .9);
+
+        // ship shadow on the water (sun from -x, +y)
+        float sh = fill(hullD(p - vec2(8., -6.)) - 1., px * 2. + 2.5);
+        col *= 1. - .42 * sh;
+        return col;
+      }
+
+      // ---------- mist and cloud ----------
+      float cloudShape(vec2 q){
+        vec2 wq = q + 1.4 * vec2(fbm(q * .7 + 3.3), fbm(q * .7 + 8.1));
+        return fbm(wq);
+      }
+
+      void main(){
+        vec2 uv = (gl_FragCoord.xy - .5 * uRes) / uRes.y;   // y in [-0.5, 0.5]
+        float px = uViewH / uRes.y;
+        vec2 p = uv * uViewH;                    // ship-local metres (camera follows the ship)
+        vec2 w = p + vec2(0., uShipY);           // world metres
+        float t = uT;
+
+        vec3 col = ocean(w, p, t, px);
+        vec4 sh = ship(p, px);
+        col = mix(col, sh.rgb, sh.a);
+
+        // altitude haze
+        col = mix(col, lin(vec3(.55, .64, .70)), smoothstep(250., 3600., uViewH) * .22);
+
+        // mist layers the camera climbs past
+        float A = uViewH;
+        for(int i = 0; i < 4; i++){
+          float fi = float(i);
+          float Hm = 300. * pow(1.9, fi);
+          float rel = A - Hm;
+          if(rel > 0.){
+            vec2 lc = uv * rel * 1.04 + vec2(0., uShipY) + vec2(t * (4. + fi * 2.), t * 1.5) + fi * 97.;
+            float m = fbm(vec2(lc.x / (150. + fi * 60.), lc.y / (80. + fi * 40.)));
+            float a = smoothstep(.64, .9, m) * smoothstep(0., 120. + fi * 60., rel) * (1. - smoothstep(1500., 3200., rel)) * .5;
+            col = mix(col, lin(vec3(.86, .88, .89)), a);
+          }
+        }
+
+        // cloud take-over from the edges
+        float c = uCloud;
+        if(c > 0.){
+          float r = length(uv * vec2(.82, 1.25));
+          vec2 q = uv * (2.6 - .55 * c) + vec2(t * .05, -t * .03);
+          float D = cloudShape(q);
+          float Ds = cloudShape(q + SUN.xy * .06);
+          float cc2 = pow(c, 1.7); float cover = mix(-1.05, 1.35, cc2 * cc2 * (3. - 2. * cc2)) + (r - .42) * 1.7 * (1. - .55 * c);
+          float a = smoothstep(.42, .7, D + cover * .5);
+          float shade = clamp((Ds - D) * 4. + .35, 0., 1.);
+          vec3 cc = mix(lin(vec3(.97, .965, .955)), lin(vec3(.70, .72, .75)), shade * .55 + (1. - a) * .15);
+          cc = mix(cc, lin(vec3(.886, .871, .867)), smoothstep(.65, 1., c) * .65);
+          // cloud shadow on the scene below
+          float as = smoothstep(.42, .7, cloudShape(q - vec2(.05, -.04)) + cover * .5);
+          col *= 1. - .12 * as * (1. - a);
+          col = mix(col, cc, a);
+        }
+
+        // gentle vignette that fades out as the frame whitens
+        float r2 = dot(uv, uv);
+        col *= 1. - .22 * r2 * (1. - c);
+        // soft shoulder, then sRGB
+        col = col / (1. + col * .12);
+        gl_FragColor = vec4(pow(col, vec3(1. / 2.2)), 1.);
+      }
+    </script>
+
+    <script>
+      (function () {
+        var DUR = 5.04;
+        var canvas = document.getElementById("sea");
+        var gl = canvas.getContext("webgl", { preserveDrawingBuffer: true, antialias: false });
+        function sh(type, src) {
+          var s = gl.createShader(type);
+          gl.shaderSource(s, src); gl.compileShader(s);
+          if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+          return s;
+        }
+        var prog = gl.createProgram();
+        gl.attachShader(prog, sh(gl.VERTEX_SHADER, "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"));
+        gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, document.getElementById("frag").textContent));
+        gl.linkProgram(prog);
+        gl.useProgram(prog);
+        var buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        var loc = gl.getAttribLocation(prog, "a");
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+        var U = {};
+        ["uRes", "uT", "uViewH", "uShipY", "uCloud"].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+
+        function clamp01(x) { return Math.min(1, Math.max(0, x)); }
+        // camera height: close over the ship, steady climb, still rising into the cloud
+        function viewH(t) {
+          var u = clamp01(t / DUR);
+          var e = 0.55 * u * u * (3 - 2 * u) + 0.45 * u;
+          return Math.exp(Math.log(235) + (Math.log(3400) - Math.log(235)) * e);
+        }
+        function cloud(t) { return clamp01((t - 2.25) / (DUR - 0.06 - 2.25)); }
+
+        function renderAt(t) {
+          t = Math.min(Math.max(t, 0), DUR);
+          gl.viewport(0, 0, canvas.width, canvas.height);
+          gl.uniform2f(U.uRes, canvas.width, canvas.height);
+          gl.uniform1f(U.uT, t);
+          gl.uniform1f(U.uViewH, viewH(t));
+          gl.uniform1f(U.uShipY, t * 7.5);
+          gl.uniform1f(U.uCloud, cloud(t));
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          gl.finish();
+        }
+        window.addEventListener("hf-seek", function (e) { renderAt(e.detail.time); });
+        renderAt(0);
+
+        var tl = gsap.timeline({ paused: true });
+        tl.to({ v: 0 }, { v: 1, duration: DUR, ease: "none", onUpdate: function () { renderAt(tl.time()); } }, 0);
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

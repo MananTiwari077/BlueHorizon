@@ -1,0 +1,4 @@
+node_modules
+dist
+video/ship-climb/renders
+video/ship-climb/.hyperframes
