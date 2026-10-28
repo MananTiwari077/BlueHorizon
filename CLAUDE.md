@@ -40,7 +40,7 @@ The hero is the most delicate part. It follows the "Scroll → clip mapping" spe
 
 ## Hero video source (`video/ship-climb/`)
 
-The hero clip is a separate [HyperFrames](https://hyperframes.heygen.com) project with its own `package.json`, `CLAUDE.md` and `AGENTS.md`. Read its `CLAUDE.md`, and invoke the `/hyperframes` skills, before editing it. The clip is one GLSL fragment shader, a pure function of time: a top-down camera climbs over a container ship, then cloud ends at `#e2dedd`, which matches the page `--color-cloud`. It runs 5.04 s at 1920×1080.
+The hero clip is a separate [HyperFrames](https://hyperframes.heygen.com) project with its own `package.json`, `CLAUDE.md` and `AGENTS.md`. Read its `CLAUDE.md`, and invoke the `/hyperframes` skills, before editing it. The clip is one GLSL fragment shader, a pure function of time: a top-down camera climbs over a container ship, then cloud ends at `#f1f5f9`, which matches the page `--color-cloud`. It runs 5.04 s at 1920×1080.
 
 ```bash
 cd video/ship-climb

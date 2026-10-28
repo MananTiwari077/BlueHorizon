@@ -15,7 +15,7 @@
     <!--
       Blue Horizon hero pull-up: top-down over a container ship on open ocean.
       The camera climbs from a close view (0–2.3 s, mist drifts past), then cloud
-      slides in from the edges and the last frame is almost all cloud grey (#e2dedd).
+      slides in from the edges and the last frame is almost all cloud grey (#f1f5f9).
       Everything is drawn in one fragment shader as a pure function of time.
     -->
     <div id="root" data-composition-id="main" data-start="0" data-duration="5.04" data-width="1920" data-height="1080">
@@ -277,8 +277,8 @@
           float cc2 = pow(c, 1.7); float cover = mix(-1.05, 1.35, cc2 * cc2 * (3. - 2. * cc2)) + (r - .42) * 1.7 * (1. - .55 * c);
           float a = smoothstep(.42, .7, D + cover * .5);
           float shade = clamp((Ds - D) * 4. + .35, 0., 1.);
-          vec3 cc = mix(lin(vec3(.97, .965, .955)), lin(vec3(.70, .72, .75)), shade * .55 + (1. - a) * .15);
-          cc = mix(cc, lin(vec3(.886, .871, .867)), smoothstep(.65, 1., c) * .65);
+          vec3 cc = mix(lin(vec3(.975, .98, .985)), lin(vec3(.70, .72, .75)), shade * .55 + (1. - a) * .15);
+          cc = mix(cc, lin(vec3(1.04, 1.056, 1.072)), smoothstep(.65, 1., c) * .65); // lands on #f1f5f9 after the tone shoulder
           // cloud shadow on the scene below
           float as = smoothstep(.42, .7, cloudShape(q - vec2(.05, -.04)) + cover * .5);
           col *= 1. - .12 * as * (1. - a);
