@@ -164,6 +164,17 @@ export function initDivisions() {
     });
   }
 
+  // Hand-off to "Pit to market": the stage sinks back and dims while the navy section rises over
+  // it, its slanted top edge (the panels' angle) straightening as it lands.
+  const chain = document.getElementById("chain");
+  function leave(t) {
+    if (!fly) return;
+    const e = 1 - (1 - t) ** 3;
+    divs.style.transform = t ? `translateY(${(-70 * e).toFixed(1)}px) scale(${(1 - 0.08 * e).toFixed(4)})` : "";
+    pin.style.setProperty("--dim", (0.55 * e).toFixed(3));
+    chain?.style.setProperty("--k", (1 - e).toFixed(3));
+  }
+
   /* ---------- focus ---------- */
 
   function render(k) {
@@ -265,13 +276,20 @@ export function initDivisions() {
         p.cut.style.clipPath = "";
       });
       heroLayers.forEach((el) => el && (el.style.opacity = el.style.translate = ""));
+      divs.style.transform = "";
+      pin.style.removeProperty("--dim");
+      chain?.style.removeProperty("--k");
       setWalk(true);
     }
   }
 
+  // The pinned scroll is 260vh: the first 160vh drive the hero → row timeline (prog 0–1), the last
+  // 100vh are the hand-off while #chain slides up over the pinned stage (leave 0–1).
   scroll((p) => {
-    prog = p;
-    frame(p);
+    const run = p * (scene.offsetHeight - innerHeight);
+    prog = fly ? clamp(run / (innerHeight * 1.6)) : p;
+    frame(prog);
+    leave(fly ? clamp((run - innerHeight * 1.6) / innerHeight) : 0);
   }, { target: scene, offset: ["start start", "end end"] });
 
   setMode();

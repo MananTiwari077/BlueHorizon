@@ -38,11 +38,25 @@ The background is `From Pit to Port.png` (the design reference) with its baked-i
 The four slanted panels in the hero photo double as the Divisions section:
 
 - **Crops:** each panel is cropped from the source PNG into `public/media/panels/*.webp`. Each `.dpanel` button carries its crop box (`data-crop`, in source px) and its slant inside the crop (`--tl` / `--br`, in %).
-- **Fly mode (≥64rem landscape, motion allowed):** `#scene` is 260vh with a sticky `.scene-pin`. JS places each crop exactly over its baked twin, using the same cover/object-position maths as the hero `<img>` (`PHOTO` in `divisions.js`; keep it in sync with the CSS). Scrolling fades the hero out and flies the crops into a centred row. The heading and captions fade in via `--r` / `--cr`, and the row holds from p≈0.65. The crops are hidden until the hero intro settles (`data-ready`).
+- **Fly mode (≥64rem landscape, motion allowed):** `#scene` is 360vh with a sticky `.scene-pin`. The first 160vh of pinned scroll drive the hero → row timeline (`prog`), and the last 100vh are the hand-off to `#chain` (`leave()`). JS places each crop exactly over its baked twin, using the same cover/object-position maths as the hero `<img>` (`PHOTO` in `divisions.js`; keep it in sync with the CSS). Scrolling fades the hero out and flies the crops into a centred row. The heading and captions fade in via `--r` / `--cr`, and the row holds from p≈0.65. The crops are hidden until the hero intro settles (`data-ready`).
 - **Click to focus:** clicking a panel animates it to the left (morphing to the card clip and crossfading to the sharp `/media/divisions/*-1600.webp` photo) and fills `#div-detail` from the `D` map. The other three shrink into the detail panel's `[data-slot]` boxes as thumbnails. "All divisions" or Esc returns to the row. Commodities has no photo, so it keeps its own slant.
 - **Flow mode** (phones, portrait, reduced motion, no JS) is a plain section: a grid of the crops, and on tap the open panel goes beside (or above) the details with thumbnails after them.
 - **Nav highlighting:** the pinned hero is excluded. `.nav-mark[data-nav]` spans in the scene stand in for Home/Divisions.
-- **Anchor:** the `#divisions` anchor is positioned where the row has settled (`top` in CSS is tied to the 260vh height and the 0.62 hold point).
+- **Hand-off:** in fly mode `#chain` has `margin-top: -100vh` and `z-index: 3`, so it slides up over the still-pinned stage. JS eases its slanted top edge flat (`--k`), and shrinks and dims the stage underneath (`--dim`).
+- **Anchor:** the `#divisions` anchor sits where the row has settled. Its CSS `top` is tied to the 160vh timeline and the 0.62 hold point. The `.nav-mark` heights in fly mode end where `#chain` takes over.
+
+### Section entrances (`src/reveal.js`, `src/sections.js`)
+
+- **Reveal types:** `[data-reveal]` takes a value that picks the entrance:
+  - empty: rise, with the `.h2` lifting out of a mask;
+  - `stagger`: children cascade;
+  - `card`: the block lifts in, then its children;
+  - `wipe`: a slanted clip opens, and `data-slant` keeps a frame's own slant;
+  - `line`: the `.draw` accent draws in;
+  - `chain`: the stage track draws and the nodes pop in.
+- **Start states:** any part that animates after a delay is hidden up front, so nothing flashes in first.
+- **Seams:** `[data-seam]` sections (`#about`, `#contact`) overlap the previous section by `--seam` and enter with their top edge tilted at the panel angle. `sections.js` levels it (`--k`) and draws a bronze edge line.
+- **Reduced motion:** all of it applies only under `html.js`, so with reduced motion the sections stack normally.
 
 ## Hero video source (`video/ship-climb/`)
 
