@@ -58,6 +58,12 @@ The four slanted panels in the hero photo double as the Divisions section:
 - **Seams:** `[data-seam]` sections (`#about`, `#contact`) overlap the previous section by `--seam` and enter with their top edge tilted at the panel angle. `sections.js` levels it (`--k`) and draws a bronze edge line.
 - **Reduced motion:** all of it applies only under `html.js`, so with reduced motion the sections stack normally.
 
+### Button hovers (`src/buttons.js` + the "hover animations" block in `styles.css`)
+
+- **Pill buttons** (`.btn`, `.divs-back`): on hover a fill sweeps in from the left and the arrow loops out and back. The CSS is gated by `(hover: hover)`.
+- **Text links** (`.link-quiet`, nav, footer): an underline draws in.
+- **`buttons.js`** adds a magnetic lean toward the cursor (fine pointers only) and a spring squash on press, via motion's `hover()` and `press()`. Stage nodes dip on press. All of it is skipped for reduced motion.
+
 ## Hero video source (`video/ship-climb/`)
 
 The hero clip is a separate [HyperFrames](https://hyperframes.heygen.com) project with its own `package.json`, `CLAUDE.md` and `AGENTS.md`. Read its `CLAUDE.md`, and invoke the `/hyperframes` skills, before editing it. The clip is one GLSL fragment shader, a pure function of time: a top-down camera climbs over a container ship, then cloud ends at `#f1f5f9`, which matches the page `--color-cloud`. It runs 4 s at 1920×1080: the ship climb is 0–2.25 s, and the cloud phase, authored over 2.25–5.04 s, is time-warped into 2.25–4 s by `src(t)` in the composition.
