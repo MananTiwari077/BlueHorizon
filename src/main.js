@@ -1,4 +1,5 @@
 import "./styles.css";
+import { initSmooth } from "./smooth.js";
 import { initHeader } from "./header.js";
 import { initHero } from "./hero.js";
 import { initDivisions } from "./divisions.js";
@@ -8,6 +9,7 @@ import { initReveal } from "./reveal.js";
 import { initSections } from "./sections.js";
 import { initButtons } from "./buttons.js";
 
+initSmooth();
 initHeader();
 initHero();
 initDivisions();

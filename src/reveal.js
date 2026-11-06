@@ -1,4 +1,5 @@
 import { animate, inView, scroll, stagger } from "motion";
+import { lines } from "./split.js";
 
 const ease = [0.16, 1, 0.3, 1];
 
@@ -68,10 +69,11 @@ const kinds = {
 // Pin start states before a block shows, so delayed parts never flash in first.
 const hide = (els) => [...els].forEach((e) => (e.style.opacity = "0"));
 
-// Section headings lift out from behind a mask.
-function mask(el, delay) {
-  const h = el.querySelector(".h2");
-  if (h) animate(h, { clipPath: ["inset(0 0 100% 0)", "inset(0 0 -25% 0)"], y: [40, 0] }, { duration: 1.1, ease, delay });
+// Section headings rise out of a mask line by line (each word clips its own glyphs).
+export function mask(el, delay) {
+  const h = el.matches(".h2") ? el : el.querySelector(".h2");
+  if (!h) return;
+  lines(h).forEach((ws, i) => animate(ws, { y: ["110%", "0%"] }, { duration: 1.2, ease, delay: delay + i * 0.12 }));
 }
 
 export function initReveal() {

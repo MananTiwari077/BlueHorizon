@@ -1,5 +1,8 @@
-import { animate, scroll, stagger } from "motion";
+import { animate, inView, scroll, stagger } from "motion";
 import { setWalk } from "./hero.js";
+import { scrollToEl } from "./smooth.js";
+import { lines, split } from "./split.js";
+import { mask } from "./reveal.js";
 
 const D = {
   mining: {
@@ -39,6 +42,8 @@ const ease = [0.16, 1, 0.3, 1];
 const clamp = (v) => Math.min(1, Math.max(0, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const inOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+// Gentler than inOut (peak speed ~1.6× linear rather than 3×), so the flight never lurches mid-way.
+const glide = (t) => (1 - Math.cos(Math.PI * t)) / 2;
 const tf = (r) => `translate(${r.x.toFixed(2)}px, ${r.y.toFixed(2)}px) scale(${r.s.toFixed(4)})`;
 
 export function initDivisions() {
@@ -53,6 +58,8 @@ export function initDivisions() {
   const anchor = document.getElementById("divisions");
   const slots = [...detail.querySelectorAll("[data-slot]")];
   const heroLayers = ["hero-bg", "hero-veil", "hero-copy", "hero-foot"].map((c) => hero.querySelector(`.${c}`));
+  const heroLines = [...hero.querySelectorAll("h1 .ln > span")];
+  const title = head.querySelector(".h2");
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const wide = matchMedia("(min-width: 64rem) and (orientation: landscape)");
   const $ = (id) => document.getElementById(id);
@@ -79,6 +86,7 @@ export function initDivisions() {
   // Each panel's box is sized to its row size, so the row is scale 1 and the hero/focus/thumb
   // states are a translate + scale of that box.
   function layout() {
+    lines(title); // tags each word with its line (--l) for the scrubbed rise in fly mode
     W = innerWidth;
     H = innerHeight;
     padL = head.getBoundingClientRect().left;
@@ -148,6 +156,8 @@ export function initDivisions() {
       el.style.opacity = String(1 - (i < 2 ? a : clamp(p / 0.14)));
       el.style.translate = `0 ${i < 2 ? lift : -160 * clamp(p / 0.14)}px`;
     });
+    // The headline's lines slip up out of their masks as the hero leaves, top line first.
+    heroLines.forEach((el, i) => (el.style.translate = `0 ${(-110 * inOut(clamp(p / 0.09 - i * 0.25))).toFixed(1)}%`));
     setWalk(p < 0.04);
     if (p > 0.001) scene.dataset.ready = "";
 
@@ -157,8 +167,9 @@ export function initDivisions() {
 
     if (focus && !busy && p < 0.56) return close();
     if (focus || busy) return;
-    const t = inOut(clamp((p - 0.03) / 0.5));
-    P.forEach((q) => {
+    P.forEach((q, i) => {
+      // A slight left-to-right stagger; the last panel still lands by p≈0.55, before the hold.
+      const t = glide(clamp((p - 0.03 - i * 0.02) / 0.46));
       // The hero rect rides up with the fading photo so the crop stays on its baked twin.
       q.el.style.transform = tf({ x: lerp(q.hero.x, q.row.x, t), y: lerp(q.hero.y + lift, q.row.y, t), s: lerp(q.hero.s, q.row.s, t) });
     });
@@ -213,7 +224,7 @@ export function initDivisions() {
     if (!D[k] || busy) return;
     // From the hero, travel to the row first; the flight plays on the way.
     if (fly && prog < 0.58) {
-      anchor.scrollIntoView({ behavior: still.matches ? "auto" : "smooth" });
+      scrollToEl(anchor, still.matches);
       return setTimeout(() => open(k), 950);
     }
     const was = focus;
@@ -232,7 +243,7 @@ export function initDivisions() {
       }
     } else {
       const el = P.find((p) => p.k === k).el;
-      el.scrollIntoView({ behavior: quick ? "auto" : "smooth", block: "start" });
+      scrollToEl(el, quick);
       if (!quick) animate(detail, { opacity: [0, 1], y: [20, 0] }, { duration: 0.6, ease });
     }
   }
@@ -276,6 +287,7 @@ export function initDivisions() {
         p.cut.style.clipPath = "";
       });
       heroLayers.forEach((el) => el && (el.style.opacity = el.style.translate = ""));
+      heroLines.forEach((el) => (el.style.translate = ""));
       divs.style.transform = "";
       pin.style.removeProperty("--dim");
       chain?.style.removeProperty("--k");
@@ -283,16 +295,51 @@ export function initDivisions() {
     }
   }
 
-  // The pinned scroll is 260vh: the first 160vh drive the hero → row timeline (prog 0–1), the last
-  // 100vh are the hand-off while #chain slides up over the pinned stage (leave 0–1).
-  scroll((p) => {
-    const run = p * (scene.offsetHeight - innerHeight);
+  // The pinned scroll is 320vh: the first 160vh drive the hero → row timeline (prog 0–1), the next
+  // 60vh hold the centred row still, and the last 100vh are the hand-off while #chain slides up
+  // over the pinned stage (leave 0–1). Keep in sync with .scene[data-mode="fly"] in styles.css.
+  function apply(run, p) {
     prog = fly ? clamp(run / (innerHeight * 1.6)) : p;
     frame(prog);
-    leave(fly ? clamp((run - innerHeight * 1.6) / innerHeight) : 0);
+    leave(fly ? clamp((run - innerHeight * 2.2) / innerHeight) : 0);
+  }
+
+  // In fly mode the timeline follows the scroll position with a short damped lag, so the flight
+  // glides between wheel ticks and touch flicks instead of stepping with each one.
+  let goal = -1, run = 0, raf = 0, last = 0;
+  function follow(now) {
+    if (!fly) return (raf = 0);
+    const dt = Math.min(64, now - last);
+    last = now;
+    run += (goal - run) * (1 - Math.exp(-dt / 90));
+    if (Math.abs(goal - run) < 0.4) run = goal;
+    apply(run);
+    raf = run === goal ? 0 : requestAnimationFrame(follow);
+  }
+
+  scroll((p) => {
+    const to = p * (scene.offsetHeight - innerHeight);
+    const first = goal < 0;
+    goal = to;
+    if (!fly || first) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      run = to;
+      return apply(to, p);
+    }
+    if (!raf) {
+      last = performance.now();
+      raf = requestAnimationFrame(follow);
+    }
   }, { target: scene, offset: ["start start", "end end"] });
 
   setMode();
+  // Flow mode has no scroll timeline, so the heading rises line by line as it comes into view.
+  if (!still.matches) {
+    const words = split(title);
+    if (!fly) words.forEach((w) => (w.style.transform = "translateY(110%)"));
+    inView(head, () => (fly ? words.forEach((w) => (w.style.transform = "")) : mask(title, 0)), { amount: 0.4 });
+  }
   wide.addEventListener("change", setMode);
   still.addEventListener("change", setMode);
   addEventListener("resize", () => fly && setMode());
@@ -301,7 +348,7 @@ export function initDivisions() {
 
   const h = location.hash.slice(1);
   if (D[h] || h === "divisions") {
-    anchor.scrollIntoView();
+    scrollToEl(anchor, true);
     if (D[h]) requestAnimationFrame(() => open(h));
   }
 }

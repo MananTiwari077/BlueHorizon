@@ -8,6 +8,12 @@ const out = (t) => 1 - (1 - t) ** 3;
 export function initSections() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+  // [data-stack] sections stick once scrolled to their bottom (the CSS reads --h for that).
+  const ro = new ResizeObserver((entries) => {
+    for (const { target, borderBoxSize } of entries) target.style.setProperty("--h", `${borderBoxSize[0].blockSize}px`);
+  });
+  document.querySelectorAll("[data-stack]").forEach((sec) => ro.observe(sec));
+
   document.querySelectorAll("[data-seam]").forEach((sec) => {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", "seam-edge");

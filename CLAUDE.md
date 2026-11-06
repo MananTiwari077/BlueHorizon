@@ -19,7 +19,7 @@ No lint or test scripts are configured.
 ## Site architecture
 
 - `index.html` holds all markup and content: header, the `#scene` wrapper (hero `#home` + divisions stage, with a `#divisions` anchor), sections `#chain`, `#about`, `#contact`, and the footer. The brand emblem is an inline SVG `<symbol id="emblem">` at the top of `<body>`. It was drawn for a dark ground, so it is always shown inside a navy `.badge` disc. Shared line icons (`#i-arrow`, `#i-mine`, …) are symbols there too. The favicon is `public/emblem.svg`.
-- `src/main.js` imports `styles.css` and calls one `init*()` per feature module (`header`, `hero`, `divisions`, `chain`, `enquiry`, `reveal`). Each module looks up its DOM by id or `data-*` hooks and returns early if they are missing.
+- `src/main.js` imports `styles.css` and calls one `init*()` per feature module (`smooth`, `header`, `hero`, `divisions`, `chain`, `enquiry`, `reveal`, `sections`, `buttons`). Each module looks up its DOM by id or `data-*` hooks and returns early if they are missing.
 - Copy follows `Blue Horizon (Copy).md`. Some content is duplicated between the HTML and JS. The division text lives in the `D` map in `src/divisions.js`, and the pit-to-market stage text lives in the `C` array in `src/chain.js`. Each is also rendered statically in `index.html` as the initial state. When you edit copy, keep both in sync.
 - Division accent colours are Tailwind theme tokens (`--color-ship/infra/mine/comm`). JS sets them on a container as `--acc` (tabs and steps use `--c`), and markup reads them with `bg-(--acc)` or `text-(--acc)`.
 - Every animation uses `motion` and is skipped or made instant under `prefers-reduced-motion`. An inline script in `<head>` adds `html.js` only when motion is allowed, and only then are `[data-intro]`/`[data-reveal]` start states hidden. Keep that behaviour in new code.
@@ -38,12 +38,17 @@ The background is `From Pit to Port.png` (the design reference) with its baked-i
 The four slanted panels in the hero photo double as the Divisions section:
 
 - **Crops:** each panel is cropped from the source PNG into `public/media/panels/*.webp`. Each `.dpanel` button carries its crop box (`data-crop`, in source px) and its slant inside the crop (`--tl` / `--br`, in %).
-- **Fly mode (≥64rem landscape, motion allowed):** `#scene` is 360vh with a sticky `.scene-pin`. The first 160vh of pinned scroll drive the hero → row timeline (`prog`), and the last 100vh are the hand-off to `#chain` (`leave()`). JS places each crop exactly over its baked twin, using the same cover/object-position maths as the hero `<img>` (`PHOTO` in `divisions.js`; keep it in sync with the CSS). Scrolling fades the hero out and flies the crops into a centred row. The heading and captions fade in via `--r` / `--cr`, and the row holds from p≈0.65. The crops are hidden until the hero intro settles (`data-ready`).
+- **Fly mode (≥64rem landscape, motion allowed):** `#scene` is 420vh with a sticky `.scene-pin`. The first 160vh of pinned scroll drive the hero → row timeline (`prog`), the next 60vh hold the centred row still, and the last 100vh are the hand-off to `#chain` (`leave()`). JS places each crop exactly over its baked twin, using the same cover/object-position maths as the hero `<img>` (`PHOTO` in `divisions.js`; keep it in sync with the CSS). Scrolling fades the hero out and flies the crops into a centred row. The heading and captions fade in via `--r` / `--cr`, and the row holds from p≈0.65. The crops are hidden until the hero intro settles (`data-ready`).
 - **Click to focus:** clicking a panel animates it to the left (morphing to the card clip and crossfading to the sharp `/media/divisions/*-1600.webp` photo) and fills `#div-detail` from the `D` map. The other three shrink into the detail panel's `[data-slot]` boxes as thumbnails. "All divisions" or Esc returns to the row. Commodities has no photo, so it keeps its own slant.
 - **Flow mode** (phones, portrait, reduced motion, no JS) is a plain section: a grid of the crops, and on tap the open panel goes beside (or above) the details with thumbnails after them.
 - **Nav highlighting:** the pinned hero is excluded. `.nav-mark[data-nav]` spans in the scene stand in for Home/Divisions.
 - **Hand-off:** in fly mode `#chain` has `margin-top: -100vh` and `z-index: 3`, so it slides up over the still-pinned stage. JS eases its slanted top edge flat (`--k`), and shrinks and dims the stage underneath (`--dim`).
 - **Anchor:** the `#divisions` anchor sits where the row has settled. Its CSS `top` is tied to the 160vh timeline and the 0.62 hold point. The `.nav-mark` heights in fly mode end where `#chain` takes over.
+
+### Smooth scroll and split headings (`src/smooth.js`, `src/split.js`)
+
+- **Lenis** gives the page inertial wheel scrolling (touch stays native; off for reduced motion). It also handles `#` anchor links with the 84px header offset. Use `scrollToEl()` instead of `scrollIntoView()` so programmatic scrolls glide with it. Scrollable boxes inside the page (`#f-out`, the textarea) carry `data-lenis-prevent`.
+- **Masked lines:** `split()` wraps each word of a `.h2` in `.w > span` (the `.w` clips). `lines()` groups the words by rendered line and sets `--l`. Section headings rise line by line in `reveal.js` (`mask()`). The Divisions heading is scrubbed by `--r` in fly mode, and the hero `h1` lines slip up out of their masks as the hero scrolls away.
 
 ### Section entrances (`src/reveal.js`, `src/sections.js`)
 
@@ -56,6 +61,7 @@ The four slanted panels in the hero photo double as the Divisions section:
   - `chain`: the stage track draws and the nodes pop in.
 - **Start states:** any part that animates after a delay is hidden up front, so nothing flashes in first.
 - **Seams:** `[data-seam]` sections (`#about`, `#contact`) overlap the previous section by `--seam` and enter with their top edge tilted at the panel angle. `sections.js` levels it (`--k`) and draws a bronze edge line.
+- **Stacking:** `[data-stack]` sections (`#chain`, `#about`, `#contact`) are `position: sticky` with `top: min(0px, 100svh - var(--h))`, so each scrolls to its bottom, then holds while the next rides over it (the footer last). `sections.js` sets `--h` from a ResizeObserver.
 - **Reduced motion:** all of it applies only under `html.js`, so with reduced motion the sections stack normally.
 
 ### Button hovers (`src/buttons.js` + the "hover animations" block in `styles.css`)

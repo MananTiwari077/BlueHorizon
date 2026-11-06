@@ -98,6 +98,19 @@
     text-wrap: balance;
   }
 
+  /* Masked words from src/split.js: each clips its own glyphs so lines can rise out of view. */
+  .w {
+    display: inline-block;
+    overflow: clip;
+    vertical-align: top;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+  }
+
+  .w > span {
+    display: inline-block;
+  }
+
   .btn {
     display: inline-flex;
     align-items: center;
@@ -720,7 +733,7 @@
 
   /* ---------- scene: hero + divisions ----------
      Default ("flow") layout is a plain section with a panel grid: phones, portrait, reduced motion
-     and no-JS. On wide landscape screens JS sets data-mode="fly": the scene pins for 260vh and the
+     and no-JS. On wide landscape screens JS sets data-mode="fly": the scene pins for 320vh and the
      hero photo's four panels fly into a centred row, then open into a focus view on click. */
   .scene {
     position: relative;
@@ -983,9 +996,10 @@
   }
 
   /* ---------- fly mode ---------- */
-  /* 160vh of hero → row, then 100vh where #chain slides up over the pinned stage. */
+  /* 160vh of hero → row, 60vh holding the centred row, then 100vh where #chain slides up over the
+     pinned stage (the sticky .scene-pin below). */
   .scene[data-mode="fly"] {
-    height: 360vh;
+    height: 420vh;
   }
 
   .scene[data-mode="fly"] .nav-mark-home {
@@ -994,7 +1008,7 @@
 
   .scene[data-mode="fly"] .nav-mark-divs {
     top: 104vh;
-    height: 156vh;
+    height: 216vh;
   }
 
   .scene[data-mode="fly"] .scene-pin::after {
@@ -1051,9 +1065,15 @@
 
   .scene[data-mode="fly"] .divs-head {
     padding-top: clamp(104px, 14vh, 136px);
-    opacity: var(--r, 0);
+    opacity: clamp(0, calc(var(--r, 0) * 3), 1);
     translate: 0 calc((1 - var(--r, 0)) * 24px);
     transition: opacity 0.4s;
+  }
+
+  /* The heading's lines rise out of their masks with the scroll, one after another (--l is the
+     word's line, set by src/split.js). */
+  .scene[data-mode="fly"] .divs-head .w > span {
+    translate: 0 calc((1 - clamp(0, calc(var(--r, 0) * 1.7 - var(--l, 0) * 0.3), 1)) * 110%);
   }
 
   .scene[data-mode="fly"] .divs[data-focus] .divs-head {
@@ -1290,24 +1310,152 @@
   }
 
   /* ---------- company ---------- */
-  .draw {
+  /* A pale slanted band (the panels' parallelogram) behind the right of the section. */
+  .about-band {
     position: absolute;
-    top: -1px;
-    left: 0;
-    width: 56px;
-    height: 2px;
-    background: var(--color-bronze);
-    transform-origin: left;
+    inset-block: 0;
+    right: 0;
+    z-index: -1;
+    width: 48%;
+    background: linear-gradient(180deg, var(--color-paper), var(--color-mist));
+    clip-path: polygon(26% 0, 100% 0, 100% 100%, 0 100%);
+    pointer-events: none;
   }
 
-  @media (width >= 48rem) {
-    article:nth-child(n + 2) > .draw {
-      left: 40px;
+  @media (width < 48rem) {
+    .about-band {
+      display: none;
+    }
+  }
+
+  .fact {
+    border-top: 1px solid var(--color-line);
+    padding-block: 14px 16px;
+  }
+
+  .fact dt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-slate);
+  }
+
+  /* a small slanted tick, the same angle as the frames */
+  .fact dt::before {
+    content: "";
+    width: 10px;
+    height: 6px;
+    flex: none;
+    background: var(--color-bronze);
+    clip-path: polygon(40% 0, 100% 0, 60% 100%, 0 100%);
+  }
+
+  .fact dd {
+    margin-top: 6px;
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  @media (width >= 64rem) {
+    .fact dd {
+      font-size: 1.25rem;
     }
   }
 
   .fact dd:has(> .ph) {
     color: var(--color-mute);
+  }
+
+  .value {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 28px;
+    border: 1px solid var(--color-line);
+    background: #fff;
+    color: var(--color-ink);
+    box-shadow: 0 24px 50px -36px rgb(11 31 58 / 0.35);
+  }
+
+  .value p {
+    color: var(--color-slate);
+  }
+
+  @media (width >= 64rem) {
+    .value {
+      padding: 36px;
+    }
+  }
+
+  /* The middle value is set in navy so the row has a beat instead of three equal boxes. */
+  .value.is-feat {
+    border-color: var(--color-ink);
+    background: radial-gradient(120% 90% at 100% 0%, #173a66, var(--color-ink) 60%);
+    color: #fff;
+  }
+
+  .value.is-feat p {
+    color: rgb(255 255 255 / 0.7);
+  }
+
+  .value-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 999px;
+    background: var(--color-ink);
+    color: var(--color-bronze-soft);
+    box-shadow: 0 10px 24px -12px rgb(11 31 58 / 0.6);
+  }
+
+  .is-feat .value-icon {
+    background: var(--color-bronze-soft);
+    color: var(--color-ink);
+  }
+
+  /* Outlined numeral tucked into the corner, behind the copy. */
+  .value-num {
+    position: absolute;
+    top: -0.12em;
+    right: 14px;
+    z-index: -1;
+    font-size: 7.5rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.06em;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--color-line);
+    user-select: none;
+  }
+
+  .is-feat .value-num {
+    -webkit-text-stroke-color: rgb(255 255 255 / 0.14);
+  }
+
+  .draw {
+    position: absolute;
+    top: 0;
+    left: 28px;
+    width: 56px;
+    height: 3px;
+    background: var(--color-bronze);
+    transform-origin: left;
+  }
+
+  .is-feat .draw {
+    background: var(--color-bronze-soft);
+  }
+
+  @media (width >= 64rem) {
+    .draw {
+      left: 36px;
+    }
   }
 
   /* ---------- contact ---------- */
@@ -1365,6 +1513,40 @@
   z-index: 4;
   margin-top: calc(var(--seam) * -1);
   clip-path: polygon(0 calc(var(--k, 1) * var(--seam)), 100% 0, 100% 100%, 0 100%);
+}
+
+/* Lenis smooth scrolling (src/smooth.js) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* Stacked sections: each one scrolls normally until its bottom meets the viewport's, then sticks
+   there while the next rides up over it. --h is the section's height, set by src/sections.js;
+   sections shorter than the viewport stick at the top. */
+.js [data-stack] {
+  position: sticky;
+  top: min(0px, calc(100svh - var(--h, 100svh)));
+}
+
+.js #chain[data-stack] {
+  z-index: 3;
+}
+.js footer {
+  position: relative;
+  z-index: 5;
 }
 
 .js .draw {
