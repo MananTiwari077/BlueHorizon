@@ -814,11 +814,26 @@
     }
   }
 
+  /* Once the panels leave the hero (--cr, 0 → 1 in fly mode; unset, so 1, in flow mode) each one
+     reads as a button: a bronze rim traced round its slant (stacked drop-shadows follow the clip),
+     a soft lift shadow, and a card fill under the photo's faded lower edge. In the hero all three
+     are transparent, so the crops still match their baked twins. */
+  .dp-frame {
+    --rim: rgb(165 119 75 / calc(var(--cr, 1) * 0.55));
+    --lift: rgb(11 31 58 / calc(var(--cr, 1) * 0.16));
+    position: relative;
+    display: block;
+    filter: drop-shadow(1px 0 0 var(--rim)) drop-shadow(-1px 0 0 var(--rim)) drop-shadow(0 1px 0 var(--rim))
+      drop-shadow(0 -1px 0 var(--rim)) drop-shadow(0 16px 18px var(--lift));
+    transition: translate 0.5s var(--ease-out-expo);
+  }
+
   .dp-clip {
     position: relative;
     display: block;
     aspect-ratio: var(--ar);
     overflow: hidden;
+    background: rgb(255 255 255 / var(--cr, 1));
     /* the panel's own slant inside its crop (fly mode sets the same shape inline) */
     clip-path: polygon(calc(var(--tl) * 1% + 0.8%) 0.8%, 99.2% 0.8%, calc(var(--br) * 1% - 0.8%) 100%, 0.8% 100%);
   }
@@ -892,8 +907,43 @@
     color: var(--color-slate);
   }
 
+  .dp-cap strong {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dp-go {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    color: var(--color-bronze);
+    transition: transform 0.35s var(--ease-out-expo);
+  }
+
   .dpanel:hover .dp-cap strong {
     color: var(--color-sea);
+  }
+
+  @media (hover: hover) {
+    .dpanel:not(.is-focus):hover .dp-frame {
+      --rim: rgb(165 119 75 / var(--cr, 1));
+      --lift: rgb(11 31 58 / calc(var(--cr, 1) * 0.26));
+      translate: 0 -4px;
+    }
+
+    .dpanel:hover .dp-go {
+      transform: translateX(4px);
+    }
+  }
+
+  /* The open panel is no longer a choice, so it drops the rim and the arrow. */
+  .dpanel.is-focus .dp-frame {
+    --rim: transparent;
+  }
+
+  .dpanel.is-thumb .dp-go {
+    display: none;
   }
 
   /* The focus ring traces the slanted shape (a drop-shadow follows the clip) instead of the box. */
@@ -1093,6 +1143,11 @@
 
   .scene[data-mode="fly"]:not([data-ready]) .dpanel {
     opacity: 0;
+  }
+
+  .scene[data-mode="fly"] .dp-frame {
+    width: 100%;
+    height: 100%;
   }
 
   .scene[data-mode="fly"] .dp-clip {

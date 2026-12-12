@@ -10,21 +10,47 @@
     "phone": "[Phone number]",
     "email": "[Email address]",
     "hours": "[Working hours]",
-    "background": { "image": "/images/contact.webp", "focus": "50% 100%" }
+    "background": {
+      "image": "/images/contact.webp",
+      "focus": "50% 100%"
+    }
   },
   "divisions": {
-    "mining": { "image": "/images/mining.webp" },
-    "infrastructure": { "image": "/images/jetty.webp" },
-    "shipping": { "image": "/images/shipping.webp" }
+    "mining": {
+      "image": "/images/mining.webp"
+    },
+    "infrastructure": {
+      "image": "/images/jetty.webp"
+    },
+    "shipping": {
+      "image": "/images/shipping.webp"
+    }
   },
   "chain": {
-    "background": { "image": "/images/jetty.webp" },
+    "background": {
+      "image": "/images/jetty.webp"
+    },
     "stages": {
-      "extract": { "image": "/images/mining.webp", "focus": "50% 50%" },
-      "haul": { "image": "/images/mining.webp", "focus": "50% 100%" },
-      "load": { "image": "/images/jetty.webp", "focus": "50% 50%" },
-      "sail": { "image": "/images/shipping.webp", "focus": "50% 50%" },
-      "deliver": { "image": "/images/trade.webp", "focus": "50% 50%" }
+      "extract": {
+        "image": "/images/mining.webp",
+        "focus": "50% 50%"
+      },
+      "haul": {
+        "image": "/images/mining.webp",
+        "focus": "50% 100%"
+      },
+      "load": {
+        "image": "/images/jetty.webp",
+        "focus": "50% 50%"
+      },
+      "sail": {
+        "image": "/images/shipping.webp",
+        "focus": "50% 50%"
+      },
+      "deliver": {
+        "image": "/images/trade.webp",
+        "focus": "50% 50%"
+      }
     }
   }
 }
