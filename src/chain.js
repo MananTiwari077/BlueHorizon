@@ -1,12 +1,13 @@
 import { animate } from "motion";
+import site from "virtual:site";
 
-// [division chip, accent token, text, photo, photo focus]
+// [division chip, accent token, text, stage key in content/site.json (its photo and focus are edited in the CMS)]
 const C = [
-  ["Mining", "--color-mine", "Ore is drilled, excavated and graded at the mine. Each lot is sampled so its quality is known before it moves.", "mining", "30% 60%"],
-  ["Infra", "--color-infra", "Trucks carry the ore along our haul roads to the stockyard, where it is stacked by grade and kept ready for the next vessel.", "mining", "60% 80%"],
-  ["Infra", "--color-infra", "At the jetty, conveyors and loaders move cargo from the stockpile into the barge or ship. Tonnage is measured as it loads.", "commodities", "50% 50%"],
-  ["Shipping", "--color-ship", "The vessel sails with its documents in order. We track the voyage and tell the buyer when to expect arrival.", "shipping", "60% 70%"],
-  ["Commodities", "--color-comm", "Cargo is discharged, inspected against the contract and handed to the buyer. Payment and paperwork are closed out.", "infra", "50% 50%"],
+  ["Mining", "--color-mine", "Ore is drilled, excavated and graded at the mine. Each lot is sampled so its quality is known before it moves.", "extract"],
+  ["Infra", "--color-infra", "Trucks carry the ore along our haul roads to the stockyard, where it is stacked by grade and kept ready for the next vessel.", "haul"],
+  ["Infra", "--color-infra", "At the jetty, conveyors and loaders move cargo from the stockpile into the barge or ship. Tonnage is measured as it loads.", "load"],
+  ["Shipping", "--color-ship", "The vessel sails with its documents in order. We track the voyage and tell the buyer when to expect arrival.", "sail"],
+  ["Commodities", "--color-comm", "Cargo is discharged, inspected against the contract and handed to the buyer. Payment and paperwork are closed out.", "deliver"],
 ];
 const ease = [0.16, 1, 0.3, 1];
 
@@ -32,7 +33,8 @@ export function initChain() {
   steps.forEach((s) =>
     s.addEventListener("click", () => {
       const i = +s.dataset.i;
-      const [chip, color, text, photo, focus] = C[i];
+      const [chip, color, text, key] = C[i];
+      const photo = site.chain.stages[key];
       steps.forEach((x, k) => {
         x.setAttribute("aria-pressed", x === s);
         x.classList.toggle("done", k < i);
@@ -42,8 +44,9 @@ export function initChain() {
       $("c-num").textContent = String(i + 1).padStart(2, "0");
       $("c-chip").textContent = chip;
       $("c-text").textContent = text;
-      img.src = `/media/divisions/${photo}-900.webp`;
-      img.style.objectPosition = focus;
+      img.srcset = photo.srcset;
+      img.src = photo.src;
+      img.style.objectPosition = photo.focus || "";
       if (still.matches) return;
       animate(img, { opacity: [0, 1], scale: [1.12, 1] }, { duration: 1, ease });
       animate([$("c-num"), $("c-chip"), $("c-text")], { opacity: [0, 1], x: [-14, 0] }, { duration: 0.6, ease, delay: (k) => k * 0.06 });

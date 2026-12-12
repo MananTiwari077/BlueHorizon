@@ -151,21 +151,21 @@
               <button class="dpanel" type="button" data-k="mining" data-crop="675 198 370 387" aria-controls="div-detail" aria-expanded="false" style="--tl: 46.2; --br: 53.8; --fade: 72%; --ar: 370 / 387">
                 <span class="dp-clip">
                   <img class="dp-art" src="/media/panels/mining.webp" width="370" height="387" alt="" decoding="async" />
-                  <img class="dp-photo" src="/media/divisions/mining-1600.webp" srcset="/media/divisions/mining-900.webp 900w, /media/divisions/mining-1600.webp 1600w" sizes="(min-width: 1024px) 45vw, 100vw" width="1600" height="900" loading="lazy" decoding="async" alt="" />
+                  <img class="dp-photo" data-cms-img="divisions.mining" sizes="(min-width: 1024px) 45vw, 100vw" loading="lazy" decoding="async" alt="" />
                 </span>
                 <span class="dp-cap"><small>01</small><strong>Mining</strong><span>Ore from the ground</span></span>
               </button>
               <button class="dpanel" type="button" data-k="infra" data-crop="885 228 357 357" aria-controls="div-detail" aria-expanded="false" style="--tl: 44.3; --br: 55.7; --fade: 64%; --ar: 357 / 357">
                 <span class="dp-clip">
                   <img class="dp-art" src="/media/panels/infra.webp" width="357" height="357" alt="" decoding="async" />
-                  <img class="dp-photo" src="/media/divisions/commodities-1600.webp" srcset="/media/divisions/commodities-900.webp 900w, /media/divisions/commodities-1600.webp 1600w" sizes="(min-width: 1024px) 45vw, 100vw" width="1600" height="900" loading="lazy" decoding="async" alt="" />
+                  <img class="dp-photo" data-cms-img="divisions.infrastructure" sizes="(min-width: 1024px) 45vw, 100vw" loading="lazy" decoding="async" alt="" />
                 </span>
                 <span class="dp-cap"><small>02</small><strong>Infrastructure</strong><span>Jetties, yards and roads</span></span>
               </button>
               <button class="dpanel" type="button" data-k="shipping" data-crop="1097 204 384 361" aria-controls="div-detail" aria-expanded="false" style="--tl: 41.7; --br: 58.3; --fade: 56%; --ar: 384 / 361">
                 <span class="dp-clip">
                   <img class="dp-art" src="/media/panels/shipping.webp" width="384" height="361" alt="" decoding="async" />
-                  <img class="dp-photo" src="/media/divisions/shipping-1600.webp" srcset="/media/divisions/shipping-900.webp 900w, /media/divisions/shipping-1600.webp 1600w" sizes="(min-width: 1024px) 45vw, 100vw" width="1600" height="900" loading="lazy" decoding="async" alt="" />
+                  <img class="dp-photo" data-cms-img="divisions.shipping" sizes="(min-width: 1024px) 45vw, 100vw" loading="lazy" decoding="async" alt="" />
                 </span>
                 <span class="dp-cap"><small>03</small><strong>Shipping</strong><span>Cargo on the water</span></span>
               </button>
@@ -201,7 +201,7 @@
 
       <!-- Pit to market -->
       <section id="chain" class="relative isolate overflow-hidden bg-ink py-24 text-white lg:py-36" aria-labelledby="chain-h" data-stack>
-        <img src="/media/divisions/commodities-1600.webp" srcset="/media/divisions/commodities-900.webp 900w, /media/divisions/commodities-1600.webp 1600w" sizes="100vw" width="1600" height="900" loading="lazy" decoding="async" alt="" class="absolute inset-0 -z-20 size-full object-cover opacity-[0.16] mix-blend-luminosity" />
+        <img data-cms-img="chain.background" sizes="100vw" loading="lazy" decoding="async" alt="" class="absolute inset-0 -z-20 size-full object-cover opacity-[0.16] mix-blend-luminosity" />
         <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_80%_60%_at_80%_0%,rgb(31_95_168/0.35),transparent_70%),linear-gradient(180deg,var(--color-ink)_0%,rgb(11_31_58/0.85)_40%,var(--color-ink)_100%)]" aria-hidden="true"></div>
         <div class="wrap">
           <div class="grid items-end gap-8 lg:grid-cols-[1.3fr_1fr]" data-reveal>
@@ -227,7 +227,7 @@
 
           <div id="chain-out" class="mt-14 grid overflow-hidden border border-white/10 bg-white/[0.04] backdrop-blur-sm md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:mt-20" aria-live="polite" style="--acc: var(--color-mine)" data-reveal="wipe">
             <div class="relative aspect-[16/9] overflow-hidden md:aspect-auto md:min-h-[300px] md:[clip-path:polygon(0_0,100%_0,88%_100%,0_100%)]">
-              <img id="c-img" src="/media/divisions/mining-900.webp" width="900" height="506" loading="lazy" decoding="async" alt="" class="absolute inset-0 size-full object-cover" />
+              <img id="c-img" data-cms-img="chain.stages.extract" sizes="(min-width: 768px) 42vw, 100vw" loading="lazy" decoding="async" alt="" class="absolute inset-0 size-full object-cover" />
             </div>
             <div class="flex flex-col justify-center gap-6 p-7 sm:p-10 lg:p-14">
               <div class="flex items-center gap-5">
@@ -250,10 +250,10 @@
               <h2 id="about-h" class="h2 mt-6">How we <span class="text-bronze">work.</span></h2>
             </div>
             <dl class="grid grid-cols-2 gap-x-6 sm:gap-x-10" aria-label="Company details" data-reveal="stagger">
-              <div class="fact"><dt>Founded</dt><dd><span class="ph">[Year]</span></dd></div>
-              <div class="fact"><dt>Head office</dt><dd><span class="ph">[City, State]</span></dd></div>
-              <div class="fact"><dt>Operating sites</dt><dd><span class="ph">[Mines, jetties, ports]</span></dd></div>
-              <div class="fact"><dt>Registration</dt><dd><span class="ph">[CIN / GSTIN]</span></dd></div>
+              <!--cms-if company.founded--><div class="fact"><dt>Founded</dt><dd>{{ company.founded }}</dd></div><!--/cms-if-->
+              <!--cms-if company.headOffice--><div class="fact"><dt>Head office</dt><dd>{{ company.headOffice }}</dd></div><!--/cms-if-->
+              <!--cms-if company.sites--><div class="fact"><dt>Operating sites</dt><dd>{{ company.sites }}</dd></div><!--/cms-if-->
+              <!--cms-if company.registration--><div class="fact"><dt>Registration</dt><dd>{{ company.registration }}</dd></div><!--/cms-if-->
             </dl>
           </div>
 
@@ -285,18 +285,18 @@
 
       <!-- Contact -->
       <section id="contact" class="relative isolate overflow-hidden bg-ink py-24 text-white lg:py-36" aria-labelledby="contact-h" data-seam data-stack>
-        <img src="/media/hero-1672.webp" srcset="/media/hero-960.webp 960w, /media/hero-1672.webp 1672w" sizes="100vw" width="1672" height="941" loading="lazy" decoding="async" alt="" class="absolute inset-0 -z-20 size-full object-cover object-[60%_100%]" />
+        <img data-cms-img="contact.background" sizes="100vw" loading="lazy" decoding="async" alt="" class="absolute inset-0 -z-20 size-full object-cover" />
         <div class="absolute inset-0 -z-10 bg-[linear-gradient(100deg,var(--color-ink)_0%,rgb(11_31_58/0.94)_40%,rgb(11_31_58/0.7)_100%)]" aria-hidden="true"></div>
         <div class="wrap grid gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
           <div data-reveal="stagger">
             <p class="eyebrow text-white/60">Contact</p>
             <h2 id="contact-h" class="h2 mt-6">Talk to the right <span class="text-bronze-soft">division.</span></h2>
             <p class="mt-6 max-w-md text-lg leading-relaxed text-white/70">Write your enquiry here, copy it, and send it to us by email or WhatsApp.</p>
-            <dl class="mt-12 grid gap-px overflow-hidden border border-white/10 bg-white/10 sm:grid-cols-2">
-              <div class="flex gap-4 bg-ink/80 p-6"><svg viewBox="0 0 24 24" class="mt-0.5 size-5 flex-none text-bronze-soft" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg><div><dt class="text-xs font-semibold tracking-[0.2em] text-white/50 uppercase">Office</dt><dd class="mt-2 font-medium">[Office address]</dd></div></div>
-              <div class="flex gap-4 bg-ink/80 p-6"><svg viewBox="0 0 24 24" class="mt-0.5 size-5 flex-none text-bronze-soft" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 6.6 6.6l1.4-2.3 4.5 1.8V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.1 1.5 1.5 0 0 1 5 3.5z" /></svg><div><dt class="text-xs font-semibold tracking-[0.2em] text-white/50 uppercase">Phone</dt><dd class="mt-2 font-medium">[Phone number]</dd></div></div>
-              <div class="flex gap-4 bg-ink/80 p-6"><svg viewBox="0 0 24 24" class="mt-0.5 size-5 flex-none text-bronze-soft" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3.5 6.5 8.5 6.5 8.5-6.5" /></svg><div><dt class="text-xs font-semibold tracking-[0.2em] text-white/50 uppercase">Email</dt><dd class="mt-2 font-medium">[Email address]</dd></div></div>
-              <div class="flex gap-4 bg-ink/80 p-6"><svg viewBox="0 0 24 24" class="mt-0.5 size-5 flex-none text-bronze-soft" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg><div><dt class="text-xs font-semibold tracking-[0.2em] text-white/50 uppercase">Hours</dt><dd class="mt-2 font-medium">[Working hours]</dd></div></div>
+            <dl class="mt-12 grid gap-px overflow-hidden border border-white/10 bg-white/10 sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-2">
+              <!--cms-if contact.address--><div class="flex gap-4 bg-ink/80 p-6"><svg viewBox="0 0 24 24" class="mt-0.5 size-5 flex-none text-bronze-soft" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg><div><dt class="text-xs font-semibold tracking-[0.2em] text-white/50 uppercase">Office</dt><dd class="mt-2 font-medium">{{ contact.address }}</dd></div></div><!--/cms-if-->
+              <!--cms-if contact.phone--><div class="flex gap-4 bg-ink/80 p-6"><svg viewBox="0 0 24 24" class="mt-0.5 size-5 flex-none text-bronze-soft" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 6.6 6.6l1.4-2.3 4.5 1.8V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.1 1.5 1.5 0 0 1 5 3.5z" /></svg><div><dt class="text-xs font-semibold tracking-[0.2em] text-white/50 uppercase">Phone</dt><dd class="mt-2 font-medium">{{ contact.phone }}</dd></div></div><!--/cms-if-->
+              <!--cms-if contact.email--><div class="flex gap-4 bg-ink/80 p-6"><svg viewBox="0 0 24 24" class="mt-0.5 size-5 flex-none text-bronze-soft" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3.5 6.5 8.5 6.5 8.5-6.5" /></svg><div><dt class="text-xs font-semibold tracking-[0.2em] text-white/50 uppercase">Email</dt><dd class="mt-2 font-medium">{{ contact.email }}</dd></div></div><!--/cms-if-->
+              <!--cms-if contact.hours--><div class="flex gap-4 bg-ink/80 p-6"><svg viewBox="0 0 24 24" class="mt-0.5 size-5 flex-none text-bronze-soft" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg><div><dt class="text-xs font-semibold tracking-[0.2em] text-white/50 uppercase">Hours</dt><dd class="mt-2 font-medium">{{ contact.hours }}</dd></div></div><!--/cms-if-->
             </dl>
           </div>
 

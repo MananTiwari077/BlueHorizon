@@ -1,0 +1,101 @@
+# Sveltia CMS: the editor at /admin. It edits content/site.json; plugins/site-content.js puts that into the page at build time.
+# Setup (GitHub repo, login worker, Cloudflare Pages) is in ADMIN.md.
+
+backend:
+  name: github
+  repo: OWNER/REPO # TODO: the GitHub repo, e.g. bluehorizon/website
+  branch: main # the branch Cloudflare Pages deploys
+  base_url: https://sveltia-cms-auth.YOUR-SUBDOMAIN.workers.dev # TODO: the login worker's URL
+
+logo:
+  src: /emblem.svg
+
+media_folder: content/images
+public_folder: /images
+
+# Big phone photos are shrunk and converted in the browser before upload; the build makes the final sizes.
+media_libraries:
+  default:
+    config:
+      max_file_size: 25000000
+      slugify_filename: true
+      transformations:
+        raster_image:
+          format: webp
+          quality: 90
+          width: 2400
+          height: 2400
+
+collections:
+  - name: site
+    label: Website
+    editor:
+      preview: false
+    files:
+      - name: details
+        label: Website details
+        file: content/site.json
+        fields:
+          - name: company
+            label: Company (the "How we work" section)
+            widget: object
+            collapsed: false
+            fields:
+              - { name: founded, label: Founded, widget: string, required: false, hint: "The year, e.g. 2009. Leave empty to hide this line." }
+              - { name: headOffice, label: Head office, widget: string, required: false, hint: "City and state, e.g. Panaji, Goa. Leave empty to hide." }
+              - { name: sites, label: Operating sites, widget: string, required: false, hint: "e.g. 3 mines, 2 jetties, 1 port. Leave empty to hide." }
+              - { name: registration, label: Registration, widget: string, required: false, hint: "Your CIN or GSTIN. Leave empty to hide." }
+
+          - name: contact
+            label: Contact section
+            widget: object
+            collapsed: false
+            fields:
+              - { name: address, label: Office address, widget: string, required: false, hint: "Leave empty to hide." }
+              - { name: phone, label: Phone, widget: string, required: false, hint: "Include the country code, e.g. +91 98765 43210. Leave empty to hide." }
+              - { name: email, label: Email, widget: string, required: false, hint: "Leave empty to hide." }
+              - { name: hours, label: Working hours, widget: string, required: false, hint: "e.g. Mon–Sat, 9:00–18:00 IST. Leave empty to hide." }
+              - name: background
+                label: Background photo
+                widget: object
+                fields:
+                  - &photo { name: image, label: Photo, widget: image, choose_url: false, hint: "A wide (landscape) photo, at least 1600 pixels across." }
+                  - &focus
+                    name: focus
+                    label: Keep in view
+                    widget: select
+                    default: "50% 50%"
+                    hint: "Which part of the photo to keep when the frame crops it."
+                    options:
+                      - { label: Centre, value: "50% 50%" }
+                      - { label: Top, value: "50% 0%" }
+                      - { label: Bottom, value: "50% 100%" }
+                      - { label: Left, value: "0% 50%" }
+                      - { label: Right, value: "100% 50%" }
+                      - { label: Top left, value: "0% 0%" }
+                      - { label: Top right, value: "100% 0%" }
+                      - { label: Bottom left, value: "0% 100%" }
+                      - { label: Bottom right, value: "100% 100%" }
+
+          - name: divisions
+            label: Division photos (shown when a division is opened)
+            widget: object
+            fields:
+              - { name: mining, label: Mining, widget: object, fields: [*photo] }
+              - { name: infrastructure, label: Infrastructure, widget: object, fields: [*photo] }
+              - { name: shipping, label: Shipping, widget: object, fields: [*photo] }
+
+          - name: chain
+            label: Pit to market photos
+            widget: object
+            fields:
+              - { name: background, label: Section background (shows faintly), widget: object, fields: [*photo] }
+              - name: stages
+                label: Stage photos
+                widget: object
+                fields:
+                  - { name: extract, label: "Stage 01 · Extract", widget: object, fields: [*photo, *focus] }
+                  - { name: haul, label: "Stage 02 · Haul and stockpile", widget: object, fields: [*photo, *focus] }
+                  - { name: load, label: "Stage 03 · Load at the jetty", widget: object, fields: [*photo, *focus] }
+                  - { name: sail, label: "Stage 04 · Sail", widget: object, fields: [*photo, *focus] }
+                  - { name: deliver, label: "Stage 05 · Deliver and trade", widget: object, fields: [*photo, *focus] }
