@@ -4,13 +4,19 @@
 //   {{ company.founded }}                 → the value, HTML-escaped ("[…]" placeholders get the muted .ph style)
 //   <!--cms-if company.founded--> … <!--/cms-if-->   → dropped when that value is empty
 //   <img data-cms-img="chain.background" …>          → src, srcset, width, height (+ object-position from `focus`)
+//   <!--seo-head-->                       → canonical, Open Graph / Twitter tags and JSON-LD (see seoHead())
+//   <!--build-year-->                     → the current year
+//
+// It also writes robots.txt, sitemap.xml, the link-preview image and the PNG logo / touch icon. Anything that
+// needs an absolute URL is left out until `seo.siteUrl` is set in the CMS.
 //
 // Images are uploaded to content/images/. Each one referenced from site.json is resized to WIDTHS and
 // encoded as WebP under /media/c/, named by a hash of its bytes so a replaced photo gets a fresh URL.
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import sharp from "sharp";
+import { DIVISIONS } from "../src/division-copy.js";
 
 const JSON_FILE = "content/site.json";
 const IMAGE_DIR = "content/images";
@@ -20,8 +26,35 @@ const QUALITY = 80;
 const VIRTUAL = "virtual:site";
 const RESOLVED = "\0" + VIRTUAL;
 
+const NAME = "Blue Horizon";
+// The hero photo is the link-preview image; the emblem sits on the same navy disc as .badge in styles.css.
+const HERO = "public/media/hero-port-1671.webp";
+const EMBLEM = "public/emblem.svg";
+const OG = { w: 1200, h: 630 };
+
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const get = (o, key) => key.split(".").reduce((v, k) => (v == null ? v : v[k]), o);
+// A real value: set, and not a "[Year]"-style placeholder.
+const real = (v) => (typeof v === "string" && v.trim() && !/^\[.*\]$/.test(v.trim()) ? v.trim() : undefined);
+const hashOf = (...bufs) => bufs.reduce((h, b) => h.update(b), createHash("sha1")).digest("hex").slice(0, 8);
+
+// The emblem on its navy disc, as a square PNG of `size` px (Google wants a raster logo, iOS a PNG icon).
+// `square` fills the corners too: iOS shows transparent icon corners as black and rounds the square itself.
+async function badge(root, size, square = false) {
+  const disc = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><defs><radialGradient id="g" cx="30%" cy="25%" r="70%"><stop offset="0" stop-color="#1d4f8f"/><stop offset="1" stop-color="#0b1f3a"/></radialGradient></defs>${square ? `<rect width="${size}" height="${size}" fill="url(#g)"/>` : `<circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}" fill="url(#g)"/>`}</svg>`,
+  );
+  const w = Math.round(size * 0.74);
+  const mark = await sharp(readFileSync(path.join(root, EMBLEM)), { density: 72 * Math.ceil(w / 300) * 2 })
+    .resize({ width: w, height: w, fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .png()
+    .toBuffer();
+  const off = Math.round((size - w) / 2);
+  return sharp(disc)
+    .composite([{ input: mark, left: off, top: off + Math.round(size * 0.03) }])
+    .png()
+    .toBuffer();
+}
 
 export default function siteContent() {
   let root;
@@ -68,11 +101,137 @@ export default function siteContent() {
     for (const v of Object.values(node)) await enrich(v);
   }
 
+  // Link-preview image, schema logo and touch icon, made from the hero photo and the emblem.
+  const brand = {};
+  async function brandImages() {
+    const hero = readFileSync(path.join(root, HERO));
+    const emblem = readFileSync(path.join(root, EMBLEM));
+    const h = hashOf(hero, emblem);
+    const out = async (url, make) => {
+      const abs = path.join(cacheDir, `${h}-${path.basename(url)}`);
+      if (!existsSync(abs)) writeFileSync(abs, await make());
+      files.set(url, abs);
+      return url;
+    };
+    // Cropped from the left like the page hero (object-position 0% 55%), so all four panels stay in frame.
+    brand.og = await out(`/${OUT}/og-${h}.jpg`, async () => {
+      const b = Math.round(OG.h * 0.2);
+      return sharp(hero)
+        .resize({ width: OG.w, height: OG.h, fit: "cover", position: "left" })
+        .composite([{ input: await badge(root, b), left: Math.round(b * 0.4), top: OG.h - Math.round(b * 1.4) }])
+        .jpeg({ quality: 82, mozjpeg: true })
+        .toBuffer();
+    });
+    brand.logo = await out(`/${OUT}/logo-${h}.png`, () => badge(root, 512));
+    await out("/apple-touch-icon.png", () => badge(root, 180, true));
+  }
+
   async function load() {
     mkdirSync(cacheDir, { recursive: true });
     const data = JSON.parse(readFileSync(path.join(root, JSON_FILE), "utf8"));
     await enrich(data);
     site = data;
+    await brandImages();
+  }
+
+  // "https://example.com/" → "https://example.com", or "" when unset or not a web address.
+  function siteUrl() {
+    const raw = real(site?.seo?.siteUrl) || "";
+    try {
+      const u = new URL(raw);
+      return /^https?:$/.test(u.protocol) ? u.origin : "";
+    } catch {
+      return "";
+    }
+  }
+
+  function jsonLd(url, title, description) {
+    const c = site.company || {};
+    const k = site.contact || {};
+    const org = {
+      "@type": "Organization",
+      "@id": `${url}/#organization`,
+      name: NAME,
+      url: `${url}/`,
+      logo: { "@type": "ImageObject", url: url + brand.logo, width: 512, height: 512 },
+      image: url + brand.og,
+      description,
+      slogan: "From pit to port to market.",
+      foundingDate: real(c.founded),
+      email: real(k.email),
+      telephone: real(k.phone),
+      address: real(k.address) && { "@type": "PostalAddress", streetAddress: real(k.address) },
+      areaServed: "Worldwide",
+      knowsAbout: ["Mining", "Port infrastructure", "Jetty operations", "Dry bulk shipping", "Commodity trading"],
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: "Divisions",
+        itemListElement: Object.values(DIVISIONS).map((d) => ({
+          "@type": "Offer",
+          itemOffered: { "@type": "Service", name: d.eye, description: `${d.title} ${d.text}`, serviceType: d.list },
+        })),
+      },
+    };
+    const graph = [
+      org,
+      { "@type": "WebSite", "@id": `${url}/#website`, url: `${url}/`, name: NAME, publisher: { "@id": org["@id"] }, inLanguage: "en" },
+      {
+        "@type": "WebPage",
+        "@id": `${url}/#webpage`,
+        url: `${url}/`,
+        name: title,
+        description,
+        isPartOf: { "@id": `${url}/#website` },
+        about: { "@id": org["@id"] },
+        primaryImageOfPage: { "@type": "ImageObject", url: url + brand.og },
+        inLanguage: "en",
+      },
+    ];
+    // JSON.stringify drops undefined fields; "<" is escaped so the data can never close the <script>.
+    return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
+  }
+
+  function seoHead(html) {
+    const title = html.match(/<title>([\s\S]*?)<\/title>/)?.[1].trim() ?? NAME;
+    const description = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? "";
+    const plain = (s) => s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+    const url = siteUrl();
+    const tags = [
+      `<meta name="robots" content="index, follow, max-image-preview:large" />`,
+      `<meta property="og:type" content="website" />`,
+      `<meta property="og:site_name" content="${NAME}" />`,
+      `<meta property="og:locale" content="en" />`,
+      `<meta property="og:title" content="${title}" />`,
+      `<meta property="og:description" content="${description}" />`,
+      `<meta name="twitter:card" content="summary_large_image" />`,
+      `<meta name="twitter:title" content="${title}" />`,
+      `<meta name="twitter:description" content="${description}" />`,
+    ];
+    if (url) {
+      const img = url + brand.og;
+      tags.push(
+        `<link rel="canonical" href="${url}/" />`,
+        `<meta property="og:url" content="${url}/" />`,
+        `<meta property="og:image" content="${img}" />`,
+        `<meta property="og:image:width" content="${OG.w}" />`,
+        `<meta property="og:image:height" content="${OG.h}" />`,
+        `<meta property="og:image:alt" content="${NAME}: a bulk carrier at a port at dawn, beside panels showing mining, a jetty, shipping and trade" />`,
+        `<meta name="twitter:image" content="${img}" />`,
+        `<script type="application/ld+json">${jsonLd(url, plain(title), plain(description))}</script>`,
+      );
+    }
+    return tags.join("\n    ");
+  }
+
+  function robots() {
+    const url = siteUrl();
+    return `User-agent: *\nAllow: /\nDisallow: /admin/\n${url ? `\nSitemap: ${url}/sitemap.xml\n` : ""}`;
+  }
+
+  function sitemap() {
+    const url = siteUrl();
+    const day = new Date().toISOString().slice(0, 10);
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>${url}/</loc>\n    <lastmod>${day}</lastmod>\n  </url>\n</urlset>\n`;
   }
 
   function render(html) {
@@ -96,6 +255,8 @@ export default function siteContent() {
       const pos = img.focus ? ` style="object-position: ${esc(img.focus)}"` : "";
       return `src="${img.src}" srcset="${img.srcset}" width="${img.width}" height="${img.height}"${pos}`;
     });
+    html = html.replace("<!--seo-head-->", () => seoHead(html));
+    html = html.replace(/<!--build-year-->/g, String(new Date().getFullYear()));
     return html;
   }
 
@@ -124,13 +285,20 @@ export default function siteContent() {
 
     generateBundle() {
       for (const [url, abs] of files) this.emitFile({ type: "asset", fileName: url.slice(1), source: readFileSync(abs) });
+      this.emitFile({ type: "asset", fileName: "robots.txt", source: robots() });
+      if (siteUrl()) this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap() });
+      else this.warn(`seo.siteUrl is empty in ${JSON_FILE}: no canonical URL, link-preview image, structured data or sitemap. Set "Website address" in /admin before going live.`);
     },
 
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        const abs = files.get((req.url || "").split("?")[0]);
+        const url = (req.url || "").split("?")[0];
+        if (url === "/robots.txt") return res.setHeader("Content-Type", "text/plain"), res.end(robots());
+        if (url === "/sitemap.xml" && siteUrl()) return res.setHeader("Content-Type", "application/xml"), res.end(sitemap());
+        const abs = files.get(url);
         if (!abs) return next();
-        res.setHeader("Content-Type", "image/webp");
+        const type = { ".jpg": "image/jpeg", ".png": "image/png" }[path.extname(abs)] || "image/webp";
+        res.setHeader("Content-Type", type);
         res.end(readFileSync(abs));
       });
       const dir = path.join(root, "content");

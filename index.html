@@ -3,13 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Blue Horizon | Shipping, Infra, Mining, Commodities</title>
-    <meta name="description" content="Blue Horizon brings four businesses under one flag. We mine the material, build and run the infrastructure that moves it, ship it, and trade it." />
+    <title>Blue Horizon | Mining, Port Infrastructure, Shipping &amp; Commodity Trading</title>
+    <meta name="description" content="Blue Horizon mines bulk minerals, runs the jetties and yards that move them, ships dry bulk cargo and trades commodities: from pit to port to market." />
     <meta name="theme-color" content="#fbf8f3" />
     <link rel="icon" href="/emblem.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!--seo-head-->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" /></noscript>
     <link rel="preload" as="image" href="/media/hero-port-1671.webp" imagesrcset="/media/hero-port-960.webp 960w, /media/hero-port-1671.webp 1671w" imagesizes="100vw" />
     <script>
       // Hide intro/reveal targets only when motion will bring them in.
@@ -114,7 +117,7 @@
           <div class="wrap">
             <div class="hero-copy">
               <p class="eyebrow" data-intro>Shipping • Infra • Mining • Commodities</p>
-              <h1 id="hero-h" aria-label="From pit to port to market.">
+              <h1 id="hero-h" aria-label="From pit to port to market">
                 <span class="ln" aria-hidden="true"><span>From pit to port</span></span>
                 <span class="ln" aria-hidden="true"><span>to <em>market.</em></span></span>
               </h1>
@@ -152,7 +155,7 @@
                 <span class="dp-frame">
                   <span class="dp-clip">
                     <img class="dp-art" src="/media/panels/mining.webp" width="370" height="387" alt="" decoding="async" />
-                    <img class="dp-photo" data-cms-img="divisions.mining" sizes="(min-width: 1024px) 45vw, 100vw" loading="lazy" decoding="async" alt="" />
+                    <img class="dp-photo" data-cms-img="divisions.mining" sizes="(min-width: 1024px) 45vw, 100vw" loading="lazy" decoding="async" alt="Open-pit mining operations" />
                   </span>
                 </span>
                 <span class="dp-cap"><small>01</small><strong>Mining<svg class="dp-go" aria-hidden="true"><use href="#i-arrow" /></svg></strong><span>Ore from the ground</span></span>
@@ -161,7 +164,7 @@
                 <span class="dp-frame">
                   <span class="dp-clip">
                     <img class="dp-art" src="/media/panels/infra.webp" width="357" height="357" alt="" decoding="async" />
-                    <img class="dp-photo" data-cms-img="divisions.infrastructure" sizes="(min-width: 1024px) 45vw, 100vw" loading="lazy" decoding="async" alt="" />
+                    <img class="dp-photo" data-cms-img="divisions.infrastructure" sizes="(min-width: 1024px) 45vw, 100vw" loading="lazy" decoding="async" alt="A jetty and stockyard handling bulk cargo" />
                   </span>
                 </span>
                 <span class="dp-cap"><small>02</small><strong>Infrastructure<svg class="dp-go" aria-hidden="true"><use href="#i-arrow" /></svg></strong><span>Jetties, yards and roads</span></span>
@@ -170,7 +173,7 @@
                 <span class="dp-frame">
                   <span class="dp-clip">
                     <img class="dp-art" src="/media/panels/shipping.webp" width="384" height="361" alt="" decoding="async" />
-                    <img class="dp-photo" data-cms-img="divisions.shipping" sizes="(min-width: 1024px) 45vw, 100vw" loading="lazy" decoding="async" alt="" />
+                    <img class="dp-photo" data-cms-img="divisions.shipping" sizes="(min-width: 1024px) 45vw, 100vw" loading="lazy" decoding="async" alt="A bulk carrier under way at sea" />
                   </span>
                 </span>
                 <span class="dp-cap"><small>03</small><strong>Shipping<svg class="dp-go" aria-hidden="true"><use href="#i-arrow" /></svg></strong><span>Cargo on the water</span></span>
@@ -235,7 +238,7 @@
 
           <div id="chain-out" class="mt-14 grid overflow-hidden border border-white/10 bg-white/[0.04] backdrop-blur-sm md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:mt-20" aria-live="polite" style="--acc: var(--color-mine)" data-reveal="wipe">
             <div class="relative aspect-[16/9] overflow-hidden md:aspect-auto md:min-h-[300px] md:[clip-path:polygon(0_0,100%_0,88%_100%,0_100%)]">
-              <img id="c-img" data-cms-img="chain.stages.extract" sizes="(min-width: 768px) 42vw, 100vw" loading="lazy" decoding="async" alt="" class="absolute inset-0 size-full object-cover" />
+              <img id="c-img" data-cms-img="chain.stages.extract" sizes="(min-width: 768px) 42vw, 100vw" loading="lazy" decoding="async" alt="Ore being excavated at an open-pit mine" class="absolute inset-0 size-full object-cover" />
             </div>
             <div class="flex flex-col justify-center gap-6 p-7 sm:p-10 lg:p-14">
               <div class="flex items-center gap-5">
@@ -350,7 +353,7 @@
       </div>
       <div class="wrap mt-12" data-reveal>
         <div class="flex flex-col gap-2 border-t border-white/10 pt-6 text-xs tracking-wide text-white/45 sm:flex-row sm:justify-between">
-          <span>© Blue Horizon</span>
+          <span>© <!--build-year--> Blue Horizon</span>
           <span>Shipping • Infra • Mining • Commodities</span>
         </div>
       </div>

@@ -1,13 +1,13 @@
 import { animate } from "motion";
 import site from "virtual:site";
 
-// [division chip, accent token, text, stage key in content/site.json (its photo and focus are edited in the CMS)]
+// [division chip, accent token, text, stage key in content/site.json (its photo and focus are edited in the CMS), photo alt]
 const C = [
-  ["Mining", "--color-mine", "Ore is drilled, excavated and graded at the mine. Each lot is sampled so its quality is known before it moves.", "extract"],
-  ["Infra", "--color-infra", "Trucks carry the ore along our haul roads to the stockyard, where it is stacked by grade and kept ready for the next vessel.", "haul"],
-  ["Infra", "--color-infra", "At the jetty, conveyors and loaders move cargo from the stockpile into the barge or ship. Tonnage is measured as it loads.", "load"],
-  ["Shipping", "--color-ship", "The vessel sails with its documents in order. We track the voyage and tell the buyer when to expect arrival.", "sail"],
-  ["Commodities", "--color-comm", "Cargo is discharged, inspected against the contract and handed to the buyer. Payment and paperwork are closed out.", "deliver"],
+  ["Mining", "--color-mine", "Ore is drilled, excavated and graded at the mine. Each lot is sampled so its quality is known before it moves.", "extract", "Ore being excavated at an open-pit mine"],
+  ["Infra", "--color-infra", "Trucks carry the ore along our haul roads to the stockyard, where it is stacked by grade and kept ready for the next vessel.", "haul", "Ore hauled to the stockyard and stacked by grade"],
+  ["Infra", "--color-infra", "At the jetty, conveyors and loaders move cargo from the stockpile into the barge or ship. Tonnage is measured as it loads.", "load", "Cargo loaded onto a vessel at the jetty"],
+  ["Shipping", "--color-ship", "The vessel sails with its documents in order. We track the voyage and tell the buyer when to expect arrival.", "sail", "A bulk carrier at sea"],
+  ["Commodities", "--color-comm", "Cargo is discharged, inspected against the contract and handed to the buyer. Payment and paperwork are closed out.", "deliver", "Cargo discharged and handed over to the buyer"],
 ];
 const ease = [0.16, 1, 0.3, 1];
 
@@ -33,7 +33,7 @@ export function initChain() {
   steps.forEach((s) =>
     s.addEventListener("click", () => {
       const i = +s.dataset.i;
-      const [chip, color, text, key] = C[i];
+      const [chip, color, text, key, alt] = C[i];
       const photo = site.chain.stages[key];
       steps.forEach((x, k) => {
         x.setAttribute("aria-pressed", x === s);
@@ -46,6 +46,7 @@ export function initChain() {
       $("c-text").textContent = text;
       img.srcset = photo.srcset;
       img.src = photo.src;
+      img.alt = alt;
       img.style.objectPosition = photo.focus || "";
       if (still.matches) return;
       animate(img, { opacity: [0, 1], scale: [1.12, 1] }, { duration: 1, ease });

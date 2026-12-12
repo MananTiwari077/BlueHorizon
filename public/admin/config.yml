@@ -36,6 +36,13 @@ collections:
         label: Website details
         file: content/site.json
         fields:
+          - name: seo
+            label: Search and sharing
+            widget: object
+            collapsed: false
+            fields:
+              - { name: siteUrl, label: Website address, widget: string, required: false, pattern: ["^(https?://[^/\\s]+/?)?$", "A full address like https://www.bluehorizon.com, with nothing after the domain"], hint: "The address people type to reach the site, e.g. https://www.bluehorizon.com. Google and link previews (WhatsApp, LinkedIn) need it. Set it before going live." }
+
           - name: company
             label: Company (the "How we work" section)
             widget: object

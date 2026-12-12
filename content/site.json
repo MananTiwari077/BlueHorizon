@@ -1,4 +1,7 @@
 {
+  "seo": {
+    "siteUrl": ""
+  },
   "company": {
     "founded": "[Year]",
     "headOffice": "[City, State]",

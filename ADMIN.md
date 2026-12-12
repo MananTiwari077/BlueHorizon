@@ -12,6 +12,7 @@ The editor is [Sveltia CMS](https://sveltiacms.app). There is no server or datab
 
 | In the editor | On the site |
 |---|---|
+| Search and sharing: Website address | Google (canonical URL, sitemap, structured data) and link previews on WhatsApp, LinkedIn etc. |
 | Company: Founded, Head office, Operating sites, Registration | "How we work" facts |
 | Contact: Office address, Phone, Email, Working hours, background photo | Contact section |
 | Division photos: Mining, Infrastructure, Shipping | The photo shown when a division is opened |
@@ -53,6 +54,26 @@ GitHub login needs a small OAuth relay. Sveltia publishes one as a free Cloudfla
 3. The client accepts the invite from their email.
 
 Follow the worker's README if it differs from these steps; it is the source of truth.
+
+## SEO and going live
+
+The build writes the search and sharing tags from the page title, description and `site.json`. There is nothing to maintain, but a few steps are needed once:
+
+1. **Set the website address:** in /admin, go to **Search and sharing**, enter the domain (e.g. `https://www.bluehorizon.com`) and save. Until it is set, the build leaves out the canonical URL, link-preview image, structured data and `sitemap.xml`, and warns in the build log.
+2. **Fill in the real details:** structured data (Organization) includes Founded, Office address, Phone and Email, but only when they are real values. `[…]` placeholders are skipped.
+3. **Google Search Console:** add the domain as a **Domain** property. Verify it with the DNS TXT record Google gives you, added in Cloudflare → DNS.
+4. **Submit the sitemap:** in Search Console → Sitemaps, submit `sitemap.xml`. Then use **URL Inspection → Request indexing** on the home page.
+5. **Check it:** run the home page through the [Rich Results Test](https://search.google.com/test/rich-results) and the [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/) to check the link preview.
+
+The build emits these files:
+
+| File | What it holds |
+|---|---|
+| `robots.txt` | Allows all pages except `/admin/`, and gives the sitemap URL |
+| `sitemap.xml` | The home page |
+| `/media/c/og-*.jpg` | The 1200×630 link-preview image, made from the hero photo |
+| `/media/c/logo-*.png` | The logo used in structured data |
+| `apple-touch-icon.png` | The icon used when the site is saved to an iPhone home screen |
 
 ## Trying it locally
 
