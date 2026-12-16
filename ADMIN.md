@@ -5,7 +5,7 @@ The editor is [Sveltia CMS](https://sveltiacms.app). There is no server or datab
 
 1. The client clicks **Save** in the editor.
 2. The editor commits `content/site.json` (and any new photo in `content/images/`) to the GitHub repo.
-3. Cloudflare Pages sees the commit and rebuilds the site (about 1–2 minutes).
+3. Cloudflare sees the commit and rebuilds the site (about 1–2 minutes).
 4. During the build, `plugins/site-content.js` fills `index.html` from `site.json`, resizes the photos and converts them to WebP.
 
 ## What is editable
@@ -29,28 +29,30 @@ The editor is [Sveltia CMS](https://sveltiacms.app). There is no server or datab
 1. Push this project to a GitHub repo. Ideally it lives in the client's account or organization, so the client owns it.
 2. In `public/admin/config.yml`, set `backend.repo` to `owner/repo`, and `backend.branch` to the branch Cloudflare deploys (usually `main`).
 
-### 2. Cloudflare Pages
-1. Go to Cloudflare dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**, and pick the repo.
-2. Set the build command to `npm run build` and the output directory to `dist`.
-3. Under environment variables, add `NODE_VERSION` = `22`.
-4. Deploy. Every push to the branch, including saves from the editor, now redeploys.
+### 2. Cloudflare Workers
+The site is a Cloudflare Worker named `blue-horizon` that only serves the built files. Its settings are in `wrangler.jsonc`.
+
+**From your computer:** run `npx wrangler login` once, then `npm run deploy`. It builds the site and puts it live.
+
+**Automatically, so saves from the editor go live:**
+1. Cloudflare dashboard → **Workers & Pages** → **blue-horizon** → **Settings** → **Builds**, and connect the GitHub repo.
+2. Set the production branch to `main`, the build command to `npm run build` and the deploy command to `npx wrangler deploy`.
+
+**Custom domain:** the domain's DNS must be on Cloudflare. Check that every email record (MX, SPF, DKIM, DMARC) is in Cloudflare before switching nameservers, or mail can stop arriving. Then add the domain under the Worker's **Settings → Domains & Routes**.
 
 ### 3. The "Sign in with GitHub" button
-GitHub login needs a small OAuth relay. Sveltia publishes one as a free Cloudflare Worker.
+GitHub login goes through a small Worker, [sveltia-cms-auth](https://github.com/sveltia/sveltia-cms-auth), deployed from commit `9b51c2d` to `https://sveltia-cms-auth.tiwarimanan077.workers.dev`. It uses a GitHub **App** installed on this repo only, so a sign-in can't reach anyone's other repos.
 
-1. Deploy https://github.com/sveltia/sveltia-cms-auth to your Cloudflare account. Its README has a "Deploy to Cloudflare" button. Note the worker URL, e.g. `https://sveltia-cms-auth.<you>.workers.dev`.
-2. On GitHub, go to **Settings → Developer settings → OAuth Apps → New OAuth App**:
-   - Homepage URL: the site URL
-   - Authorization callback URL: `<worker URL>/callback`
-3. In the worker's settings, add these variables:
-   - `GITHUB_CLIENT_ID`: from the OAuth app
-   - `GITHUB_CLIENT_SECRET`: from the OAuth app; add it as a secret
-   - `ALLOWED_DOMAINS`: the site's domain, e.g. `bluehorizon.com` (plus the `*.pages.dev` address while testing)
-4. In `public/admin/config.yml`, set `backend.base_url` to the worker URL.
+1. Register the app with the pre-filled link in that project's README. Set the redirect URI to `<worker URL>/callback` and keep it to "Only on this account".
+2. Install it with **Only select repositories** → this repo.
+3. In the worker's **Settings → Variables and Secrets**, set:
+   - `GITHUB_CLIENT_ID`: from the app
+   - `GITHUB_CLIENT_SECRET`: from the app; add it as a secret
+   - `ALLOWED_DOMAINS`: already set to `bluehorizonworldwide.com, www.bluehorizonworldwide.com`
 
 ### 4. Give the client access
 1. The client creates a free GitHub account.
-2. Go to the repo → **Settings → Collaborators** → invite the client with **Write** access.
+2. Go to the repo → **Settings → Collaborators** → invite the client by username. Collaborators can edit the code as well as the content, so invite nobody else. To remove access, remove them here.
 3. The client accepts the invite from their email.
 
 Follow the worker's README if it differs from these steps; it is the source of truth.
@@ -61,10 +63,10 @@ The repo is public and anyone who can push to it can change the live site, so th
 
 - **Two-factor login:** turn it on for every GitHub and Cloudflare account involved, including the client's.
 - **Secrets:** `GITHUB_CLIENT_SECRET` belongs only in the Cloudflare Worker's settings, never in this repo. `config.yml` is public; the repo name and worker URL in it are not secrets.
-- **`ALLOWED_DOMAINS`:** always set it on the worker, or any site can use your login relay. Remove the `*.pages.dev` address after testing.
+- **`ALLOWED_DOMAINS`:** always set it on the worker, or any site can use your login relay.
 - **Photos and text:** everything saved in the editor is public on GitHub, and stays in the history after it is deleted.
 - **GitHub settings:** under **Settings → Code security**, turn on secret scanning with push protection, and Dependabot alerts. Add a ruleset on `main` that blocks force pushes and deletion. Do not require pull requests on `main`: the editor saves straight to it.
-- **Security headers:** the build writes `dist/_headers`, which Cloudflare Pages applies. The Content-Security-Policy blocks any script, font, image or API host it does not list. To add one (analytics, a map, a form service), edit `headers()` in `plugins/site-content.js`. Other hosts ignore this file and need the same headers set their own way.
+- **Security headers:** the build writes `dist/_headers`, which Cloudflare applies. The Content-Security-Policy blocks any script, font, image or API host it does not list. To add one (analytics, a map, a form service), edit `headers()` in `plugins/site-content.js`. Other hosts ignore this file and need the same headers set their own way.
 
 ### Updating the editor
 
@@ -88,7 +90,7 @@ The build emits these files:
 
 | File | What it holds |
 |---|---|
-| `_headers` | Security headers for Cloudflare Pages |
+| `_headers` | Security headers for Cloudflare |
 | `robots.txt` | Allows all pages except `/admin/`, and gives the sitemap URL |
 | `sitemap.xml` | The home page |
 | `/media/c/og-*.jpg` | The 1200×630 link-preview image, made from the hero photo |

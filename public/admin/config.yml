@@ -1,11 +1,11 @@
 # Sveltia CMS: the editor at /admin. It edits content/site.json; plugins/site-content.js puts that into the page at build time.
-# Setup (GitHub repo, login worker, Cloudflare Pages) is in ADMIN.md.
+# Setup (GitHub repo, login worker, Cloudflare) is in ADMIN.md.
 
 backend:
   name: github
-  repo: OWNER/REPO # TODO: the GitHub repo, e.g. bluehorizon/website
-  branch: main # the branch Cloudflare Pages deploys
-  base_url: https://sveltia-cms-auth.YOUR-SUBDOMAIN.workers.dev # TODO: the login worker's URL
+  repo: MananTiwari077/BlueHorizon
+  branch: main # the branch Cloudflare deploys
+  base_url: https://sveltia-cms-auth.tiwarimanan077.workers.dev # the login worker; the build also allows it in the CSP
 
 logo:
   src: /emblem.svg

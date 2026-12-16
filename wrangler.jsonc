@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Cloudflare Worker that only serves the built site. Deploy with `npm run deploy`.
+  // Security headers come from dist/_headers (written by plugins/site-content.js).
+  "name": "blue-horizon",
+  // Which Cloudflare account to deploy to. An ID, not a secret.
+  "account_id": "fc010684a6c051c2135a4f9dc4993480",
+  "compatibility_date": "2026-12-10",
+  "assets": {
+    "directory": "./dist/"
+  }
+}

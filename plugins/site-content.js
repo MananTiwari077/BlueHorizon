@@ -7,7 +7,7 @@
 //   <!--seo-head-->                       → canonical, Open Graph / Twitter tags and JSON-LD (see seoHead())
 //   <!--build-year-->                     → the current year
 //
-// It also writes _headers (the security headers Cloudflare Pages sends), robots.txt, sitemap.xml, the link-preview image and the PNG logo / touch icon. Anything that
+// It also writes _headers (the security headers Cloudflare sends), robots.txt, sitemap.xml, the link-preview image and the PNG logo / touch icon. Anything that
 // needs an absolute URL is left out until `seo.siteUrl` is set in the CMS.
 //
 // Images are uploaded to content/images/. Each one referenced from site.json is resized to WIDTHS and
@@ -56,9 +56,9 @@ async function badge(root, size, square = false) {
     .toBuffer();
 }
 
-// Security headers, in Cloudflare Pages' _headers format. Inline scripts run only if their hash is in the policy, so
+// Security headers, in Cloudflare's _headers format. Inline scripts run only if their hash is in the policy, so
 // the hashes are taken from the built page. A new third-party script, font, image or API host must be added here.
-function headers(html) {
+function headers(html, authOrigin) {
   const inline = [...html.replace(/\r\n/g, "\n").matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
     ([, code]) => `'sha256-${createHash("sha256").update(code).digest("base64")}'`,
   );
@@ -71,7 +71,8 @@ function headers(html) {
     "font-src": "'self' https://fonts.gstatic.com",
     "img-src": "'self' data:",
   });
-  // Sveltia CMS: its code and locales come from unpkg, its fonts from jsDelivr, and it talks to the GitHub API.
+  // Sveltia CMS: its code and locales come from unpkg, its fonts from jsDelivr, and it talks to the GitHub API
+  // and to the login worker (to refresh an expired sign-in).
   const admin = csp({
     ...base,
     "script-src": "'self' https://unpkg.com",
@@ -82,7 +83,7 @@ function headers(html) {
     "frame-src": "blob:",
     "worker-src": "'self' blob:",
     "manifest-src": "'self' blob:",
-    "connect-src": "'self' blob: data: https://unpkg.com https://api.github.com https://www.githubstatus.com",
+    "connect-src": "'self' blob: data: https://unpkg.com https://api.github.com https://www.githubstatus.com " + authOrigin,
   });
   return `/*
   Content-Security-Policy: ${page}
@@ -336,7 +337,9 @@ export default function siteContent() {
     writeBundle(options, bundle) {
       const html = bundle["index.html"];
       if (!html) throw new Error("index.html is missing from the build, so _headers can't be written");
-      writeFileSync(path.join(options.dir, "_headers"), headers(String(html.source)));
+      const config = readFileSync(path.join(root, "public/admin/config.yml"), "utf8");
+      const authOrigin = new URL(config.match(/^\s*base_url:\s*(\S+)/m)[1]).origin;
+      writeFileSync(path.join(options.dir, "_headers"), headers(String(html.source), authOrigin));
     },
 
     configureServer(server) {
