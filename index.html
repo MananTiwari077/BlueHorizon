@@ -11,12 +11,19 @@
     <!--seo-head-->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+    <link id="font-css" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" media="print" />
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" /></noscript>
     <link rel="preload" as="image" href="/media/hero-port-1671.webp" imagesrcset="/media/hero-port-960.webp 960w, /media/hero-port-1671.webp 1671w" imagesizes="100vw" />
     <script>
       // Hide intro/reveal targets only when motion will bring them in.
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("js");
+      // The font stylesheet loads as "print" so it doesn't block rendering, then is switched on. Not an onload="" attribute: the CSP blocks those.
+      {
+        const font = document.getElementById("font-css");
+        const on = () => (font.media = "all");
+        if (font.sheet) on();
+        else font.addEventListener("load", on);
+      }
     </script>
   </head>
   <body>

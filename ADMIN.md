@@ -55,6 +55,25 @@ GitHub login needs a small OAuth relay. Sveltia publishes one as a free Cloudfla
 
 Follow the worker's README if it differs from these steps; it is the source of truth.
 
+## Security
+
+The repo is public and anyone who can push to it can change the live site, so the GitHub accounts are the main thing to protect.
+
+- **Two-factor login:** turn it on for every GitHub and Cloudflare account involved, including the client's.
+- **Secrets:** `GITHUB_CLIENT_SECRET` belongs only in the Cloudflare Worker's settings, never in this repo. `config.yml` is public; the repo name and worker URL in it are not secrets.
+- **`ALLOWED_DOMAINS`:** always set it on the worker, or any site can use your login relay. Remove the `*.pages.dev` address after testing.
+- **Photos and text:** everything saved in the editor is public on GitHub, and stays in the history after it is deleted.
+- **GitHub settings:** under **Settings → Code security**, turn on secret scanning with push protection, and Dependabot alerts. Add a ruleset on `main` that blocks force pushes and deletion. Do not require pull requests on `main`: the editor saves straight to it.
+- **Security headers:** the build writes `dist/_headers`, which Cloudflare Pages applies. The Content-Security-Policy blocks any script, font, image or API host it does not list. To add one (analytics, a map, a form service), edit `headers()` in `plugins/site-content.js`. Other hosts ignore this file and need the same headers set their own way.
+
+### Updating the editor
+
+`public/admin/index.html` loads one fixed version of Sveltia CMS and checks its hash, so a tampered release can't reach the client's GitHub login. To update, pick a version that has been out for a week or so, then:
+
+1. Run this in Git Bash, with the new version number: `curl -sL https://unpkg.com/@sveltia/cms@VERSION/dist/sveltia-cms.js | openssl dgst -sha384 -binary | openssl base64 -A`
+2. Put the version in the script's `src`, and `sha384-` followed by the output in `integrity`.
+3. Open /admin and check that it loads and saves.
+
 ## SEO and going live
 
 The build writes the search and sharing tags from the page title, description and `site.json`. There is nothing to maintain, but a few steps are needed once:
@@ -69,6 +88,7 @@ The build emits these files:
 
 | File | What it holds |
 |---|---|
+| `_headers` | Security headers for Cloudflare Pages |
 | `robots.txt` | Allows all pages except `/admin/`, and gives the sitemap URL |
 | `sitemap.xml` | The home page |
 | `/media/c/og-*.jpg` | The 1200×630 link-preview image, made from the hero photo |
