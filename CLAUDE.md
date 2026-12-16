@@ -18,25 +18,58 @@ No lint or test scripts are configured.
 
 ## Site architecture
 
-- `index.html` holds all markup and content: header, hero track, sections `#divisions`, `#chain`, `#about`, `#contact`, and the footer. The brand emblem is an inline SVG `<symbol id="emblem">` at the top of `<body>`. Other places use it via `<use href="#emblem">`, and the favicon is `public/emblem.svg`.
-- `src/main.js` imports `styles.css` and calls one `init*()` per feature module. Each module looks up its DOM by id or `data-*` hooks and returns early if they are missing.
-- Some content is duplicated between the HTML and JS. The division text lives in the `D` map in `src/divisions.js`, and the pit-to-market stage text lives in the `C` array in `src/chain.js`. Each is also rendered statically in `index.html` as the initial state. The hero `.feat` blocks repeat the chain copy. When you edit copy, keep every copy in sync.
-- Division accent colours are Tailwind theme tokens (`--color-ship/infra/mine/comm`). JS sets them on a container as `--acc`, and markup reads them with `bg-(--acc)` or `text-(--acc)`.
-- Every animation is skipped or made instant under `prefers-reduced-motion`. Keep that behaviour in new code.
+- `index.html` holds all markup and content: header, the `#scene` wrapper (hero `#home` + divisions stage, with a `#divisions` anchor), sections `#chain`, `#about`, `#contact`, and the footer. The brand emblem is an inline SVG `<symbol id="emblem">` at the top of `<body>`. It was drawn for a dark ground, so it is always shown inside a navy `.badge` disc. Shared line icons (`#i-arrow`, `#i-mine`, …) are symbols there too. The favicon is `public/emblem.svg`.
+- `src/main.js` imports `styles.css` and calls one `init*()` per feature module (`smooth`, `header`, `hero`, `divisions`, `chain`, `enquiry`, `reveal`, `sections`, `buttons`). Each module looks up its DOM by id or `data-*` hooks and returns early if they are missing.
+- **Client-editable content** (company facts, contact details, division/chain/contact photos) lives in `content/site.json` + `content/images/`, edited by the client through Sveltia CMS at `/admin` (`public/admin/config.yml`). `plugins/site-content.js` fills `index.html` at build time (`{{ key }}`, `<!--cms-if key-->…<!--/cms-if-->`, `<img data-cms-img="key">`), resizes photos to WebP under `/media/c/`, and exposes the data to JS as `virtual:site`. Never hard-code those values or image paths in `index.html`/JS; see `ADMIN.md`. The hero photo and its panel crops are deliberately not editable. The same plugin replaces `<!--seo-head-->` in `index.html` with the canonical URL, Open Graph/Twitter tags and JSON-LD (Organization, with the divisions from `src/division-copy.js` as Services). It also emits `_headers` (security headers for Cloudflare Pages; the CSP lists every allowed host and hashes the inline script, so add new third-party hosts in `headers()` and never use inline `on*=` handlers), `robots.txt`, `sitemap.xml`, the link-preview image and the PNG logo/touch icon. Anything that needs an absolute URL waits for `seo.siteUrl` in `site.json`. OG/Twitter tags reuse the `<title>` and meta description, so edit those in `index.html` only.
+- Copy follows `Blue Horizon (Copy).md`. Some content is duplicated between the HTML and JS. The division text lives in `DIVISIONS` in `src/division-copy.js` (imported as `D` by `src/divisions.js` and used in the JSON-LD), and the pit-to-market stage text lives in the `C` array in `src/chain.js` (stage photos come from `site.chain.stages`). Each is also rendered statically in `index.html` as the initial state. When you edit copy, keep both in sync.
+- Division accent colours are Tailwind theme tokens (`--color-ship/infra/mine/comm`). JS sets them on a container as `--acc` (tabs and steps use `--c`), and markup reads them with `bg-(--acc)` or `text-(--acc)`.
+- Every animation uses `motion` and is skipped or made instant under `prefers-reduced-motion`. An inline script in `<head>` adds `html.js` only when motion is allowed, and only then are `[data-intro]`/`[data-reveal]` start states hidden. Keep that behaviour in new code.
 
 ### Styling (`src/styles.css`)
 
-- Design tokens (colours, `--font-display` Exo 2 and `--font-ui` Public Sans) live in `@theme`. The custom `wrap` container is defined with `@utility`. Shared classes (`.btn`, `.eyebrow`, `.display`, `.field`, …) are in `@layer components`.
-- Sections are styled mostly with Tailwind utilities inline in `index.html`. The hero (`.track`, `.scene`, `.content`, `.intro`, `.feat`, `.close`) is plain CSS, because it is laid out in design units: `--u = min(100vh/800, 100vw/716)`, with vertical positions written as `N/8 vh`. Portrait and narrow screens (≤609px or portrait orientation) switch to `--u = min(100vw/390, 1.6px)` and a single column.
+- Light, editorial look: cream ground, navy `ink`, bronze accent, font Plus Jakarta Sans. Tokens live in `@theme`, the `wrap` container is an `@utility`, and shared/complex pieces (`.btn`, `.eyebrow`, `.h2`, hero, `.tab`, `.step`, `.field`) are in `@layer components`. Sections are otherwise styled with Tailwind utilities inline.
+- Slanted parallelogram frames (the hero photo's panels, division image, chain image, company image) are the recurring motif.
 
-### Scroll-scrubbed hero (`src/hero-scrub.js`)
+### Hero (`src/hero.js`)
 
-The hero is the most delicate part. It follows the "Scroll → clip mapping" spec in `designReference.md`:
+The background is `From Pit to Port.png` (the design reference) with its baked-in text removed, encoded as `public/media/hero-port-{1671,960}.webp`. The live copy, nav and caption line sit where the reference had them. The image is anchored left (`object-position: 0% 55%`) so narrower screens crop the right edge rather than pushing the panels under the copy. `hero.js` runs only the staged intro and the timed walk along the Mining → Commodities caption. `setWalk()` lets the scene pause the walk.
 
-- A sticky `<video>` is **never played, looped or faded**. It is only scrubbed through `currentTime`. The page picks `data-src-hd` or `data-src-sd` (≤900px or Save-Data).
-- JS sets the track height: `end = lastBlock.bottom + 0.75vh`, with the last block marked `[data-last]`. A two-part mapping with a knee puts clip progress 0–0.57 (the ship climb, up to the cloud start at 2.25 s) while text is on screen and 0.57–1 for the cloud takeover. Seeking is smoothed with a 0.22 lerp.
-- `?rec=1` turns on recorder mode. It exposes `window.__recTime(video, t)` so a frame-by-frame capture of the page is deterministic.
-- `src/nav.js` switches the header `data-tone` from dark to light as the `.close` section approaches, which is when the clip is mostly cloud.
+### Hero → divisions scene (`src/divisions.js`)
+
+The four slanted panels in the hero photo double as the Divisions section:
+
+- **Crops:** each panel is cropped from the source PNG into `public/media/panels/*.webp`. Each `.dpanel` button carries its crop box (`data-crop`, in source px) and its slant inside the crop (`--tl` / `--br`, in %).
+- **Fly mode (≥64rem landscape, motion allowed):** `#scene` is 420vh with a sticky `.scene-pin`. The first 160vh of pinned scroll drive the hero → row timeline (`prog`), the next 60vh hold the centred row still, and the last 100vh are the hand-off to `#chain` (`leave()`). JS places each crop exactly over its baked twin, using the same cover/object-position maths as the hero `<img>` (`PHOTO` in `divisions.js`; keep it in sync with the CSS). Scrolling fades the hero out and flies the crops into a centred row. The heading and captions fade in via `--r` / `--cr`, and the row holds from p≈0.65. The crops are hidden until the hero intro settles (`data-ready`).
+- **Click to focus:** clicking a panel animates it to the left (morphing to the card clip and crossfading to the sharp `/media/divisions/*-1600.webp` photo) and fills `#div-detail` from the `D` map. The other three shrink into the detail panel's `[data-slot]` boxes as thumbnails. "All divisions" or Esc returns to the row. Commodities has no photo, so it keeps its own slant.
+- **Flow mode** (phones, portrait, reduced motion, no JS) is a plain section: a grid of the crops, and on tap the open panel goes beside (or above) the details with thumbnails after them.
+- **Nav highlighting:** the pinned hero is excluded. `.nav-mark[data-nav]` spans in the scene stand in for Home/Divisions.
+- **Hand-off:** in fly mode `#chain` has `margin-top: -100vh` and `z-index: 3`, so it slides up over the still-pinned stage. JS eases its slanted top edge flat (`--k`), and shrinks and dims the stage underneath (`--dim`).
+- **Anchor:** the `#divisions` anchor sits where the row has settled. Its CSS `top` is tied to the 160vh timeline and the 0.62 hold point. The `.nav-mark` heights in fly mode end where `#chain` takes over.
+
+### Smooth scroll and split headings (`src/smooth.js`, `src/split.js`)
+
+- **Lenis** gives the page inertial wheel scrolling (touch stays native; off for reduced motion). It also handles `#` anchor links with the 84px header offset. Use `scrollToEl()` instead of `scrollIntoView()` so programmatic scrolls glide with it. Scrollable boxes inside the page (`#f-out`, the textarea) carry `data-lenis-prevent`.
+- **Masked lines:** `split()` wraps each word of a `.h2` in `.w > span` (the `.w` clips). `lines()` groups the words by rendered line and sets `--l`. Section headings rise line by line in `reveal.js` (`mask()`). The Divisions heading is scrubbed by `--r` in fly mode, and the hero `h1` lines slip up out of their masks as the hero scrolls away.
+
+### Section entrances (`src/reveal.js`, `src/sections.js`)
+
+- **Reveal types:** `[data-reveal]` takes a value that picks the entrance:
+  - empty: rise, with the `.h2` lifting out of a mask;
+  - `stagger`: children cascade;
+  - `card`: the block lifts in, then its children;
+  - `wipe`: a slanted clip opens, and `data-slant` keeps a frame's own slant;
+  - `line`: the `.draw` accent draws in;
+  - `chain`: the stage track draws and the nodes pop in.
+- **Start states:** any part that animates after a delay is hidden up front, so nothing flashes in first.
+- **Seams:** `[data-seam]` sections (`#about`, `#contact`) overlap the previous section by `--seam` and enter with their top edge tilted at the panel angle. `sections.js` levels it (`--k`) and draws a bronze edge line.
+- **Stacking:** `[data-stack]` sections (`#chain`, `#about`, `#contact`) are `position: sticky` with `top: min(0px, 100svh - var(--h))`, so each scrolls to its bottom, then holds while the next rides over it (the footer last). `sections.js` sets `--h` from a ResizeObserver.
+- **Reduced motion:** all of it applies only under `html.js`, so with reduced motion the sections stack normally.
+
+### Button hovers (`src/buttons.js` + the "hover animations" block in `styles.css`)
+
+- **Pill buttons** (`.btn`, `.divs-back`): on hover a fill sweeps in from the left and the arrow loops out and back. The CSS is gated by `(hover: hover)`.
+- **Text links** (`.link-quiet`, nav, footer): an underline draws in.
+- **`buttons.js`** adds a magnetic lean toward the cursor (fine pointers only) and a spring squash on press, via motion's `hover()` and `press()`. Stage nodes dip on press. All of it is skipped for reduced motion.
 
 ## Hero video source (`video/ship-climb/`)
 
@@ -48,11 +81,11 @@ npm run check     # lint/validate the composition
 npm run render    # writes renders/ (gitignored)
 ```
 
-The site uses encoded copies of the render in `public/media/` (`ship-1080.mp4`, `ship-720.mp4`, `ship-poster.jpg`). If the clip's length changes, check the 4 s fallback `duration` in `hero-scrub.js`. The design reference expects the clip to be encoded with a keyframe every few frames so it seeks instantly.
+The current design no longer uses this clip. Its encodes (`public/media/ship-*.mp4`, `ship-poster.jpg`) are still in `public/`, but nothing references them.
 
 ## Reference files (not part of the build)
 
-- `designReference.md` is the original spec for the scroll hero. It describes a train and a testimonial section. The site adapts it to a ship and replaces the testimonials with the `.close` tagline section and the following sections, but the scale system and scroll mapping are followed as written.
+- `designReference.md` is the spec for the earlier scroll-scrubbed video hero, which this design replaced.
 - `Blue Horizon (Copy) (1).html` and `Blue Horizon (Copy).md` are an earlier dark-navy version of the site. They are the source of the current copy and section structure, not the current visual design.
 
 ## Project skills
