@@ -34,9 +34,11 @@ The site is a Cloudflare Worker named `blue-horizon` that only serves the built 
 
 **From your computer:** run `npx wrangler login` once, then `npm run deploy`. It builds the site and puts it live.
 
-**Automatically, so saves from the editor go live:**
-1. Cloudflare dashboard → **Workers & Pages** → **blue-horizon** → **Settings** → **Builds**, and connect the GitHub repo.
-2. Set the production branch to `main`, the build command to `npm run build` and the deploy command to `npx wrangler deploy`.
+**Automatically, so saves from the editor go live:** every change to `main` runs `.github/workflows/deploy.yml` on GitHub, which builds and publishes the site. It needs one secret:
+1. Cloudflare dashboard → **Workers & Pages** → **blue-horizon** → **Settings** → **Builds** → **API token for external CI/CD** → **Create token**. This token can deploy only this Worker.
+2. GitHub repo → **Settings → Secrets and variables → Actions → New repository secret**. Name it `CLOUDFLARE_API_TOKEN` and paste the token.
+
+Runs are listed in the repo's **Actions** tab. If a save doesn't appear on the site, look there first. Do not also connect the repo under Cloudflare's **Builds**, or every save publishes twice. Run `git pull` before `npm run deploy`, or you will publish over newer saves.
 
 **Custom domain:** the domain's DNS must be on Cloudflare. Check that every email record (MX, SPF, DKIM, DMARC) is in Cloudflare before switching nameservers, or mail can stop arriving. Then add the domain under the Worker's **Settings → Domains & Routes**.
 
